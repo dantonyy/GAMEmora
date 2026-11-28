@@ -1,4 +1,4 @@
-# Visão do projeto
+# GAMEmora: Visão do projeto
 
 ## Objetivo
 
