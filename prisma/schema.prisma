@@ -21,6 +21,7 @@ model Game {
   releasedAt           DateTime?
   coverImageId         String?
   igdbUrl              String?
+  igdbUpdatedAt        DateTime?
 
   criticRating         Float?
   criticRatingCount    Int?
@@ -78,4 +79,12 @@ model GameCompany {
 
   @@id([gameId, companyId])
   @@map("game_companies")
+}
+
+model SyncState {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("sync_state")
 }
