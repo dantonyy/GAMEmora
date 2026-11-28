@@ -45,29 +45,50 @@ async function obterToken(): Promise<string> {
   return dados.access_token;
 }
 
+const INTERVALO_MINIMO_MS = 260; // limite do IGDB: 4 requisições por segundo
+let ultimaChamada = 0;
+
+function esperar(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function consultarIgdb<T>(
   endpoint: string,
   corpo: string,
 ): Promise<T> {
-  const token = await obterToken();
+  for (let tentativa = 1; ; tentativa++) {
+    const espera = ultimaChamada + INTERVALO_MINIMO_MS - Date.now();
+    if (espera > 0) {
+      await esperar(espera);
+    }
+    ultimaChamada = Date.now();
 
-  const resposta = await fetch(`https://api.igdb.com/v4/${endpoint}`, {
-    method: "POST",
-    headers: {
-      "Client-ID": exigirVariavel("TWITCH_CLIENT_ID"),
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-    },
-    body: corpo,
-  });
+    const token = await obterToken();
 
-  if (!resposta.ok) {
+    const resposta = await fetch(`https://api.igdb.com/v4/${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Client-ID": exigirVariavel("TWITCH_CLIENT_ID"),
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
+      body: corpo,
+    });
+
+    if (resposta.ok) {
+      return (await resposta.json()) as T;
+    }
+
+    const temporario = resposta.status === 429 || resposta.status >= 500;
+    if (temporario && tentativa < 4) {
+      await esperar(tentativa * 1500);
+      continue;
+    }
+
     throw new Error(
       `IGDB ${endpoint}: ${resposta.status} ${await resposta.text()}`,
     );
   }
-
-  return (await resposta.json()) as T;
 }
 
 export interface JogoIgdbResumo {
