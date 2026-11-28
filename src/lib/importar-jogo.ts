@@ -196,3 +196,18 @@ export async function importarJogo(igdbId: number) {
   const tempos = await buscarTempos([igdbId]);
   return salvarJogo(jogo, tempos.get(igdbId));
 }
+// Jogos relevantes alterados no IGDB depois de "desdeSegundos" (Unix)
+export function buscarPaginaDeAtualizados(
+  filtro: string,
+  desdeSegundos: number,
+  aposId: number,
+  limite = 500,
+): Promise<JogoIgdbCompleto[]> {
+  return consultarIgdb<JogoIgdbCompleto[]>(
+    "games",
+    `fields ${CAMPOS_DO_JOGO};
+     where id > ${aposId} & updated_at > ${desdeSegundos} & ${filtro};
+     sort id asc;
+     limit ${limite};`,
+  );
+}
