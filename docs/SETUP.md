@@ -112,6 +112,26 @@ pnpm exec prisma migrate deploy
 pnpm exec prisma generate
 ```
 
+Preencher também no `.env` as credenciais do IGDB (o mesmo aplicativo do
+Twitch pode ser usado nos dois computadores):
+
+```
+TWITCH_CLIENT_ID="..."
+TWITCH_CLIENT_SECRET="..."
+```
+
+### Dados dos jogos
+
+O banco criado pelas migrations começa vazio. Importar o catálogo
+(cerca de 28 mil jogos, alguns minutos):
+
+```powershell
+pnpm exec tsx scripts/igdb-importar-tudo.ts
+```
+
+Se for interrompido, rodar de novo continua de onde parou.
+Para atualizar depois: `pnpm exec tsx scripts/igdb-atualizar.ts`.
+
 ## 7. Rodar
 
 ```powershell
