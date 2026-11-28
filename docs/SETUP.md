@@ -68,6 +68,13 @@ CREATE ROLE gamemora_user WITH LOGIN;
 CREATE DATABASE gamemora OWNER gamemora_user;
 ```
 
+```sql
+ALTER ROLE gamemora_user CREATEDB;
+```
+
+O `CREATEDB` é necessário porque o Prisma cria um banco temporário
+ao gerar migrations.
+
 ```
 \q
 ```
@@ -90,7 +97,20 @@ e confie na pasta ("Trust").
 
 ## 6. Variáveis de ambiente
 
-(A preencher quando o arquivo `.env.example` existir.)
+```powershell
+Copy-Item .env.example .env
+code .env
+```
+
+Edite o `.env` e troque `password` pela senha do `gamemora_user`.
+O `.env` nunca vai para o Git.
+
+Depois, crie as tabelas e gere o cliente do Prisma:
+
+```powershell
+pnpm exec prisma migrate deploy
+pnpm exec prisma generate
+```
 
 ## 7. Rodar
 

@@ -27,4 +27,10 @@ Next.js, React, TypeScript, PostgreSQL, pnpm
 
 ## Decisões
 
-(registrar aqui cada decisão importante, com a data e o motivo)
+- 2026-11-28: Prisma 7 em vez de 8. O 8 ainda estava em release candidate
+  e com mudanças entre versões; o 7 é estável e mais documentado.
+  Migrar para o 8 depois, quando for estável.
+- 2026-11-28: PostgreSQL instalado em cada computador. A estrutura do
+  banco é versionada por migrations; os dados não são compartilhados.
+- 2026-11-28: GitHub (repositório privado) como remoto para sincronizar
+  os dois computadores.

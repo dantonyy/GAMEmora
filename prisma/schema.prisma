@@ -11,3 +11,17 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Game {
+  id         Int       @id @default(autoincrement())
+  title      String
+  slug       String    @unique
+  summary    String?
+  coverUrl   String?
+  releasedAt DateTime?
+  igdbId     Int?      @unique
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@map("games")
+}
