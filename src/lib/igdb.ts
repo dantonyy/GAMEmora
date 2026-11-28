@@ -93,7 +93,8 @@ export async function buscarJogos(
     "games",
     `fields name, slug, first_release_date, total_rating,
             total_rating_count, cover.image_id;
-     where name ~ *"${limpo}"* & total_rating_count > 0;
+          where name ~ *"${limpo}"* & total_rating_count > 0
+           & game_type = (0, 4, 8, 9, 10);
      sort total_rating_count desc;
      limit ${limite};`,
   );

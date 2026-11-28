@@ -13,15 +13,69 @@ datasource db {
 }
 
 model Game {
-  id         Int       @id @default(autoincrement())
-  title      String
-  slug       String    @unique
-  summary    String?
-  coverUrl   String?
-  releasedAt DateTime?
-  igdbId     Int?      @unique
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id                   Int       @id @default(autoincrement())
+  igdbId               Int       @unique
+  title                String
+  slug                 String    @unique
+  summary              String?
+  releasedAt           DateTime?
+  coverImageId         String?
+  igdbUrl              String?
+
+  criticRating         Float?
+  criticRatingCount    Int?
+  totalRating          Float?
+  totalRatingCount    Int?
+
+  timeToBeatHastily    Int?
+  timeToBeatNormally   Int?
+  timeToBeatCompletely Int?
+  timeToBeatCount      Int?
+
+  syncedAt             DateTime  @default(now())
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  genres               Genre[]
+  platforms            Platform[]
+  companies            GameCompany[]
 
   @@map("games")
+}
+
+model Genre {
+  id    Int    @id
+  name  String
+  games Game[]
+
+  @@map("genres")
+}
+
+model Platform {
+  id    Int    @id
+  name  String
+  games Game[]
+
+  @@map("platforms")
+}
+
+model Company {
+  id    Int           @id
+  name  String
+  games GameCompany[]
+
+  @@map("companies")
+}
+
+model GameCompany {
+  gameId    Int
+  companyId Int
+  developer Boolean @default(false)
+  publisher Boolean @default(false)
+
+  game      Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@id([gameId, companyId])
+  @@map("game_companies")
 }
