@@ -15,7 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "GAMEmora",
+  title: "Memory Card",
   description: "Rede social para quem ama jogos",
 };
 

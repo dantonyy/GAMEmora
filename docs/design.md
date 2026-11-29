@@ -1,4 +1,4 @@
-# Design do GAMEmora
+# Design do Memory Card
 
 Protótipos: https://claude.ai/artifact/PsJKNWpeGBsRjLGh5rZLVe
 
@@ -14,7 +14,7 @@ Protótipos: https://claude.ai/artifact/PsJKNWpeGBsRjLGh5rZLVe
 
 ## Páginas
 
-- **Início:** Continuar jogando, Amigos jogando, Em alta no GAMEmora.
+- **Início:** Continuar jogando, Amigos jogando, Em alta no Memory Card.
 - **Jogos:** catálogo com busca e filtros por gênero.
 - **Perfil:** a redesenhar (vitrine de 4 favoritos, abas Jogando/Jogados/Quero jogar/Atividade).
 - **Página do jogo, Biblioteca, Configurações:** ainda a desenhar.

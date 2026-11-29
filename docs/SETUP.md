@@ -1,4 +1,4 @@
-# Configuração do ambiente (GAMEmora)
+# Configuração do ambiente (Memory Card)
 
 Roteiro para preparar um computador novo (Windows). Última revisão: 2026-11-28.
 
@@ -84,10 +84,10 @@ Use uma senha só com letras e números (símbolos quebram a URL de conexão).
 ## 5. Projeto
 
 ```powershell
-mkdir C:\Users\SEU_USUARIO\dev
-cd C:\Users\SEU_USUARIO\dev
-git clone https://github.com/dantonyy/GAMEmora.git gamemora
-cd gamemora
+mkdir C:\Users\danto\dev
+cd C:\Users\danto\dev
+git clone https://github.com/dantonyy/Memory-Card memory-card
+cd memory-card
 pnpm install
 code .
 ```

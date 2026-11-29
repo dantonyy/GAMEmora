@@ -1,4 +1,4 @@
-# GAMEmora: Visão do projeto
+# Memory Card: Visão do projeto
 
 ## Objetivo
 
