@@ -1,4 +1,5 @@
 import { MenuUsuario } from "./MenuUsuario";
+import { SeletorIdioma } from "./SeletorIdioma";
 
 export function Cabecalho() {
   return (
@@ -7,7 +8,10 @@ export function Cabecalho() {
         Memory<span className="text-primaria-clara">Card</span>
       </div>
 
-      <MenuUsuario />
+      <div className="flex items-center gap-2">
+        <SeletorIdioma />
+        <MenuUsuario />
+      </div>
     </header>
   );
 }
