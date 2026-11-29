@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { authClient } from "@/lib/auth-client";
 
 function nomeDoIdioma(codigo: string) {
   const nome =
@@ -15,15 +16,22 @@ export function SeletorIdioma() {
   const locale = useLocale();
   const router = useRouter();
   const caminho = usePathname();
+  const { data: sessao } = authClient.useSession();
+
+  function trocar(novoIdioma: string) {
+    // Logada: guarda também na conta, para acompanhar a pessoa em outros dispositivos
+    if (sessao) {
+      void authClient.updateUser({ idioma: novoIdioma });
+    }
+    router.replace(caminho, { locale: novoIdioma });
+  }
 
   return (
     <label>
       <span className="sr-only">{t("rotulo")}</span>
       <select
         value={locale}
-        onChange={(evento) =>
-          router.replace(caminho, { locale: evento.target.value })
-        }
+        onChange={(evento) => trocar(evento.target.value)}
         className="h-[38px] rounded-full border border-borda bg-cartao px-3 text-sm font-semibold text-texto"
       >
         {routing.locales.map((codigo) => (

@@ -1,4 +1,9 @@
 {
+  "Tema": {
+    "rotulo": "Tema",
+    "claro": "Tema claro",
+    "escuro": "Tema escuro"
+  },
   "Idioma": {
     "rotulo": "Idioma"
   },

@@ -1,22 +1,73 @@
 @import "tailwindcss";
 
+/* O prefixo "dark:" do Tailwind passa a seguir o atributo data-theme="dark" no <html> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Tema claro (padrão) */
+:root {
+  color-scheme: light;
+  --fundo: #f2eeff;
+  --cartao: #ffffff;
+  --cartao-2: #f7f4ff;
+  --borda: #e2dcff;
+  --texto: #1b1740;
+  --texto-suave: #6b6892;
+  --primaria: #5b3df5;
+  --primaria-clara: #4b2fd0;
+  --sobre-primaria: #ffffff;
+  --destaque: #ff5c8a;
+  --amarelo: #ffd84d;
+  --menta: #2fd3a0;
+  --nota: #1b1740;
+  --pixel: #1b1740;
+  --sombra: rgba(60, 40, 160, 0.16);
+}
+
+/* Tema escuro */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --fundo: #110f29;
+  --cartao: #1d1a44;
+  --cartao-2: #27235a;
+  --borda: #34306b;
+  --texto: #f2efff;
+  --texto-suave: #a9a5d2;
+  --primaria: #8466ff;
+  --primaria-clara: #a78bfa;
+  --sobre-primaria: #ffffff;
+  --destaque: #ff6f9b;
+  --amarelo: #ffd84d;
+  --menta: #2fd3a0;
+  --nota: #ffd84d;
+  --pixel: #0a0820;
+  --sombra: rgba(0, 0, 0, 0.45);
+}
+
+/* Expõe as variáveis como classes do Tailwind (bg-fundo, text-texto, shadow-suave...) */
 @theme inline {
-  --color-fundo: #0b0b14;
-  --color-cartao: #171726;
-  --color-borda: #3a3a5c;
-  --color-texto: #f4f3ff;
-  --color-texto-suave: #a9a7c6;
-  --color-primaria: #8b5cf6;
-  --color-primaria-clara: #a78bfa;
-  --color-destaque: #22d3ee;
-  --color-nota: #5eead4;
+  --color-fundo: var(--fundo);
+  --color-cartao: var(--cartao);
+  --color-cartao-2: var(--cartao-2);
+  --color-borda: var(--borda);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-primaria: var(--primaria);
+  --color-primaria-clara: var(--primaria-clara);
+  --color-sobre-primaria: var(--sobre-primaria);
+  --color-destaque: var(--destaque);
+  --color-amarelo: var(--amarelo);
+  --color-menta: var(--menta);
+  --color-nota: var(--nota);
+  --color-pixel: var(--pixel);
+
+  --shadow-suave: 0 4px 12px var(--sombra);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
 }
 
 body {
-  background: var(--color-fundo);
-  color: var(--color-texto);
+  background: var(--fundo);
+  color: var(--texto);
   font-family: var(--font-sans);
 }

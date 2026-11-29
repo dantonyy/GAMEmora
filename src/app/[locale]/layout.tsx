@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Cabecalho } from "@/components/Cabecalho";
 import { BarraNavegacao } from "@/components/BarraNavegacao";
+import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
 import "../globals.css";
 
 const inter = Inter({
@@ -16,6 +17,10 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
 });
+
+// Roda antes da página aparecer: aplica o tema salvo (ou o do sistema)
+// para o site não piscar no tema errado.
+const scriptTema = `(function(){try{var t=localStorage.getItem("tema");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -40,9 +45,14 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       className={`${inter.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
+      </head>
       <body className="pb-24 md:pb-0 md:pl-28">
         <NextIntlClientProvider>
+          <SincronizarPreferencias />
           <Cabecalho />
           {children}
           <BarraNavegacao />

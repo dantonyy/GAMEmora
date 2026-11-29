@@ -1,5 +1,6 @@
 import { MenuUsuario } from "./MenuUsuario";
 import { SeletorIdioma } from "./SeletorIdioma";
+import { ToggleTema } from "./ToggleTema";
 
 export function Cabecalho() {
   return (
@@ -10,6 +11,7 @@ export function Cabecalho() {
 
       <div className="flex items-center gap-2">
         <SeletorIdioma />
+        <ToggleTema />
         <MenuUsuario />
       </div>
     </header>
