@@ -109,7 +109,7 @@ Depois, crie as tabelas e gere o cliente do Prisma:
 
 ```powershell
 pnpm exec prisma migrate deploy
-pnpm exec prisma generate
+pnpm exec prisma generate --no-hints
 ```
 
 Preencher também no `.env` as credenciais do IGDB (o mesmo aplicativo do
@@ -119,6 +119,33 @@ Twitch pode ser usado nos dois computadores):
 TWITCH_CLIENT_ID="..."
 TWITCH_CLIENT_SECRET="..."
 ```
+
+> Regra de ouro do Prisma 7: o `generate` **não** roda sozinho depois de uma migration.
+> Sempre que o `schema.prisma` mudar (ou após um `git pull` que traga migrations novas),
+> rode `pnpm exec prisma migrate deploy` e depois `pnpm exec prisma generate --no-hints`.
+> Ao criar uma migration nova no seu computador, use `pnpm exec prisma migrate dev --name nome`
+> seguido do `generate`.
+
+### Login (Better Auth e Discord)
+
+Acrescente no `.env`:
+
+```
+BETTER_AUTH_SECRET="..."
+BETTER_AUTH_URL="http://localhost:3000"
+DISCORD_CLIENT_ID="..."
+DISCORD_CLIENT_SECRET="..."
+```
+
+- `BETTER_AUTH_SECRET`: gere **uma chave nova em cada computador** com
+  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+  e copie direto para o `.env` (nunca para o chat nem para o Git).
+- `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET`: do aplicativo "Memory Card" em
+  https://discord.com/developers/applications (aba OAuth2). O mesmo aplicativo serve nos
+  dois computadores, porque o endereço de retorno é o mesmo
+  (`http://localhost:3000/api/auth/callback/discord`, já cadastrado em Redirects).
+- Os segredos ficam só no `.env`. Copie-os de um computador para o outro por um meio
+  seguro (gerenciador de senhas), nunca pelo repositório.
 
 ### Dados dos jogos
 

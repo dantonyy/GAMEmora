@@ -44,5 +44,22 @@
     "enviando": "Signing in...",
     "criarConta": "Create an account",
     "erroCredenciais": "Incorrect email, username or password."
+  },
+  "Social": {
+    "discord": "Continue with Discord",
+    "ou": "or"
+  },
+  "Configuracoes": {
+    "titulo": "Settings",
+    "perfil": "Profile",
+    "nome": "Name",
+    "usuario": "Username",
+    "dicaUsuario": "3 to 20 characters: letters, numbers, dots and underscores. It is your address on Memory Card and also works to sign in.",
+    "salvar": "Save",
+    "salvando": "Saving...",
+    "salvo": "Changes saved.",
+    "precisaEntrar": "Sign in to edit your profile.",
+    "entrar": "Sign in",
+    "erroGenerico": "Could not save. Please try again."
   }
 }

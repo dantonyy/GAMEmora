@@ -44,5 +44,22 @@
     "enviando": "Entrando...",
     "criarConta": "Criar uma conta",
     "erroCredenciais": "E-mail, usuário ou senha incorretos."
+  },
+  "Social": {
+    "discord": "Continuar com Discord",
+    "ou": "ou"
+  },
+  "Configuracoes": {
+    "titulo": "Configurações",
+    "perfil": "Perfil",
+    "nome": "Nome",
+    "usuario": "Nome de usuário",
+    "dicaUsuario": "3 a 20 caracteres: letras, números, ponto e sublinhado. É o seu endereço no Memory Card e também serve para entrar.",
+    "salvar": "Salvar",
+    "salvando": "Salvando...",
+    "salvo": "Alterações salvas.",
+    "precisaEntrar": "Entre na sua conta para editar o perfil.",
+    "entrar": "Entrar",
+    "erroGenerico": "Não foi possível salvar. Tente de novo."
   }
 }

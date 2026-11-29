@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
+import Image from "next/image";
 
 const itens = [
   {
@@ -127,9 +128,19 @@ export function MenuUsuario() {
         onClick={() => setAberto(!aberto)}
         className="flex items-center gap-1.5 rounded-full border border-borda bg-cartao py-[3px] pr-2.5 pl-[3px] text-texto"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primaria to-destaque font-display text-base font-bold text-fundo">
-          {inicial}
-        </span>
+        {sessao.user.image ? (
+          <Image
+            src={sessao.user.image}
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 rounded-full object-cover"
+          />
+        ) : (
+          <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primaria to-destaque font-display text-base font-bold text-fundo">
+            {inicial}
+          </span>
+        )}
         <svg
           width="16"
           height="16"
