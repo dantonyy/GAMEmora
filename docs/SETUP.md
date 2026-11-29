@@ -57,19 +57,19 @@ Abrir o console do Postgres:
 Dentro dele (os comandos com `\` não levam `;`):
 
 ```sql
-CREATE ROLE gamemora_user WITH LOGIN;
+CREATE ROLE memorycard_user WITH LOGIN;
 ```
 
 ```
-\password gamemora_user
-```
-
-```sql
-CREATE DATABASE gamemora OWNER gamemora_user;
+\password memorycard_user
 ```
 
 ```sql
-ALTER ROLE gamemora_user CREATEDB;
+CREATE DATABASE memorycard OWNER memorycard_user;
+```
+
+```sql
+ALTER ROLE memorycard_user CREATEDB;
 ```
 
 O `CREATEDB` é necessário porque o Prisma cria um banco temporário
@@ -102,7 +102,7 @@ Copy-Item .env.example .env
 code .env
 ```
 
-Edite o `.env` e troque `password` pela senha do `gamemora_user`.
+Edite o `.env` e troque `password` pela senha do `memorycard_user`.
 O `.env` nunca vai para o Git.
 
 Depois, crie as tabelas e gere o cliente do Prisma:

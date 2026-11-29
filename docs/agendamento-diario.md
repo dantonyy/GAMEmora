@@ -52,14 +52,14 @@ Acrescentar ao `.gitignore`:
 ### 3. Testar manualmente antes de agendar
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\SEU_USUARIO\dev\gamemora\scripts\atualizar-diario.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\SEU_USUARIO\dev\memorycard\scripts\atualizar-diario.ps1"
 Get-ChildItem logs
 ```
 
 ### 4. Criar a tarefa (todo dia às 04:00)
 
 ```powershell
-$acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\SEU_USUARIO\dev\gamemora\scripts\atualizar-diario.ps1"'
+$acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\SEU_USUARIO\dev\memorycard\scripts\atualizar-diario.ps1"'
 $gatilho = New-ScheduledTaskTrigger -Daily -At 4:00
 $config = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
 Register-ScheduledTask -TaskName "Memory Card - Atualizar IGDB" -Action $acao -Trigger $gatilho -Settings $config -Description "Atualiza os jogos do banco a partir do IGDB"
