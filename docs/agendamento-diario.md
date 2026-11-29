@@ -17,7 +17,10 @@ Serve enquanto o banco for local. Só roda com o computador ligado
 O Agendador não carrega o perfil do PowerShell, então o fnm não está
 ativo. Por isso usamos um script intermediário.
 
-### 1. Criar `scripts/atualizar-diario.ps1`
+### 1. Script `scripts/atualizar-diario.ps1`
+
+Já existe no repositório e foi testado manualmente em 2026-11-28.
+Conteúdo, para referência:
 
 ```powershell
 $ErrorActionPreference = "Stop"
