@@ -3,9 +3,15 @@
 /* O prefixo "dark:" do Tailwind passa a seguir o atributo data-theme="dark" no <html> */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Tema claro (padrão) */
+/*
+  TEMA PADRÃO, modo claro.
+  Um tema novo no futuro sobrescreve estas variáveis (cores, forma e fonte).
+  Componentes nunca usam cor ou tamanho fixo: sempre estas variáveis.
+*/
 :root {
   color-scheme: light;
+
+  /* cores */
   --fundo: #f2eeff;
   --cartao: #ffffff;
   --cartao-2: #f7f4ff;
@@ -19,13 +25,21 @@
   --amarelo: #ffd84d;
   --menta: #2fd3a0;
   --nota: #1b1740;
-  --pixel: #1b1740;
   --sombra: rgba(60, 40, 160, 0.16);
+
+  /* forma */
+  --raio-cartao: 24px;
+  --pixel-tam: 3px; /* espessura da borda pixel; 0 = sem borda pixel */
+  --pixel-cor: #1b1740;
+
+  /* fonte dos títulos */
+  --fonte-titulo: var(--font-pixelify);
 }
 
-/* Tema escuro */
+/* Modo escuro do tema padrão */
 [data-theme="dark"] {
   color-scheme: dark;
+
   --fundo: #110f29;
   --cartao: #1d1a44;
   --cartao-2: #27235a;
@@ -39,11 +53,12 @@
   --amarelo: #ffd84d;
   --menta: #2fd3a0;
   --nota: #ffd84d;
-  --pixel: #0a0820;
   --sombra: rgba(0, 0, 0, 0.45);
+
+  --pixel-cor: #0a0820;
 }
 
-/* Expõe as variáveis como classes do Tailwind (bg-fundo, text-texto, shadow-suave...) */
+/* Expõe as variáveis como classes do Tailwind (bg-fundo, rounded-cartao, shadow-suave...) */
 @theme inline {
   --color-fundo: var(--fundo);
   --color-cartao: var(--cartao);
@@ -58,12 +73,28 @@
   --color-amarelo: var(--amarelo);
   --color-menta: var(--menta);
   --color-nota: var(--nota);
-  --color-pixel: var(--pixel);
+  --color-pixel: var(--pixel-cor);
 
+  --radius-cartao: var(--raio-cartao);
   --shadow-suave: 0 4px 12px var(--sombra);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-display: var(--fonte-titulo), system-ui, sans-serif;
+}
+
+/*
+  Borda pixel: quatro sombras deslocadas desenham os "degraus" nos cantos.
+  A margem compensa o espaço das sombras, que ficam fora da caixa.
+  Com --pixel-tam: 0, a classe não faz nada.
+*/
+@utility caixa-pixel {
+  box-shadow:
+    0 calc(var(--pixel-tam) * -1) 0 0 var(--pixel-cor),
+    0 var(--pixel-tam) 0 0 var(--pixel-cor),
+    calc(var(--pixel-tam) * -1) 0 0 0 var(--pixel-cor),
+    var(--pixel-tam) 0 0 0 var(--pixel-cor);
+  margin: var(--pixel-tam);
+  border-radius: 0;
 }
 
 body {

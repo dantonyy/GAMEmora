@@ -1,100 +1,97 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { IconePixel, type NomeIcone } from "./IconePixel";
+import "./BarraNavegacao.css";
 
-const itens = [
-  {
-    href: "/",
-    chave: "inicio",
-    icone: (
-      <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-    ),
-  },
-  {
-    href: "/jogos",
-    chave: "jogos",
-    icone: (
-      <>
-        <rect x="2" y="7" width="20" height="11" rx="5" />
-        <path d="M7 10v5M4.5 12.5h5" />
-        <circle cx="16" cy="11.5" r="1" />
-        <circle cx="18.5" cy="14" r="1" />
-      </>
-    ),
-  },
-  {
-    href: "/biblioteca",
-    chave: "biblioteca",
-    icone: <path d="M5 4h14v17l-7-4-7 4z" />,
-  },
-  {
-    href: "/perfil",
-    chave: "perfil",
-    icone: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
-      </>
-    ),
-  },
+const itens: { href: string; chave: string; icone: NomeIcone }[] = [
+  { href: "/", chave: "inicio", icone: "inicio" },
+  { href: "/jogos", chave: "jogos", icone: "jogos" },
+  { href: "/biblioteca", chave: "biblioteca", icone: "biblioteca" },
+  { href: "/perfil", chave: "perfil", icone: "perfil" },
 ];
 
 export function BarraNavegacao() {
   const t = useTranslations("Navegacao");
   const caminho = usePathname();
 
+  const indiceAtivo = itens.findIndex((item) =>
+    item.href === "/" ? caminho === "/" : caminho.startsWith(item.href),
+  );
+
+  const estilo = {
+    "--indice": indiceAtivo,
+    "--total": itens.length,
+  } as CSSProperties;
+
   return (
     <nav
       aria-label={t("principal")}
-      className="fixed right-5 bottom-4 left-5 flex h-16 items-center justify-between rounded-full border border-borda bg-cartao/90 px-2 shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_24px_rgba(139,92,246,0.25)] backdrop-blur md:top-5 md:right-auto md:bottom-5 md:h-auto md:w-[84px] md:flex-col md:justify-start md:gap-2.5 md:rounded-[32px] md:px-0 md:py-4"
+      style={estilo}
+      className="fixed inset-x-4 bottom-4 z-40 h-[72px] md:inset-x-auto md:top-5 md:bottom-5 md:left-5 md:h-auto md:w-[84px]"
     >
-      {itens.map((item) => {
-        const ativo =
-          item.href === "/" ? caminho === "/" : caminho.startsWith(item.href);
+      {/* Fundo: a sombra fica numa camada própria para seguir o formato do entalhe */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 [filter:drop-shadow(0_8px_18px_var(--sombra))]"
+      >
+        <div
+          className={`absolute inset-0 rounded-[28px] bg-cartao md:rounded-[32px] ${
+            indiceAtivo >= 0 ? "nav-entalhe" : ""
+          }`}
+        />
+      </div>
 
-        const icone = (
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            {item.icone}
-          </svg>
-        );
+      {/* Logo (só no desktop) */}
+      <div
+        aria-hidden="true"
+        className="caixa-pixel absolute top-[26px] left-[18px] hidden size-[42px] items-center justify-center bg-primaria text-sobre-primaria md:flex"
+      >
+        <IconePixel nome="jogos" tamanho={26} />
+      </div>
 
-        if (ativo) {
+      <ul className="absolute inset-0 grid grid-cols-4 md:top-24 md:bottom-auto md:grid-cols-1 md:auto-rows-[84px]">
+        {itens.map((item, indice) => {
+          const ativo = indice === indiceAtivo;
+
+          if (ativo) {
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current="page"
+                  className="relative flex h-full flex-col items-center justify-center gap-1.5 pt-1.5 text-xs font-bold text-texto md:pt-0"
+                >
+                  {/* Círculo que salta para fora da barra */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-8 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-cartao text-primaria shadow-suave md:top-1/2 md:right-[-32px] md:left-auto md:translate-x-0 md:-translate-y-1/2"
+                  >
+                    <IconePixel nome={item.icone} tamanho={28} />
+                    <span className="absolute top-2 right-2 size-1.5 bg-destaque" />
+                  </span>
+                  <span aria-hidden="true" className="h-6 md:hidden" />
+                  <span className="md:sr-only">{t(item.chave)}</span>
+                </Link>
+              </li>
+            );
+          }
+
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current="page"
-              className="flex h-12 items-center gap-1.5 rounded-full bg-primaria px-4 text-sm font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.6)] md:h-[60px] md:w-16 md:flex-col md:justify-center md:gap-0.5 md:rounded-[20px] md:px-0 md:text-[11px]"
-            >
-              {icone}
-              {t(item.chave)}
-            </Link>
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="flex h-full flex-col items-center justify-center gap-1.5 pt-1.5 text-xs font-semibold text-texto-suave md:pt-0"
+              >
+                <IconePixel nome={item.icone} tamanho={24} />
+                <span className="md:sr-only">{t(item.chave)}</span>
+              </Link>
+            </li>
           );
-        }
-
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-label={t(item.chave)}
-            className="flex size-12 items-center justify-center rounded-full text-texto-suave md:h-[60px] md:w-16 md:flex-col md:gap-0.5 md:rounded-[20px] md:text-[11px] md:font-semibold"
-          >
-            {icone}
-            <span className="hidden md:block">{t(item.chave)}</span>
-          </Link>
-        );
-      })}
+        })}
+      </ul>
     </nav>
   );
 }

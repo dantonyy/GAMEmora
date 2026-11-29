@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter, Pixelify_Sans, Space_Grotesk } from "next/font/google";
+import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -16,6 +17,11 @@ const inter = Inter({
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
+});
+
+const pixelifySans = Pixelify_Sans({
+  subsets: ["latin"],
+  variable: "--font-pixelify",
 });
 
 // Roda antes da página aparecer: aplica o tema salvo (ou o do sistema)
@@ -44,13 +50,15 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${pixelifySans.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
-      </head>
       <body className="pb-24 md:pb-0 md:pl-28">
+        <Script
+          id="script-tema"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: scriptTema }}
+        />
         <NextIntlClientProvider>
           <SincronizarPreferencias />
           <Cabecalho />

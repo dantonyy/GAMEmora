@@ -1,0 +1,29 @@
+/*
+  Fundo da barra de navegação com o "entalhe" onde o item ativo salta para fora.
+  --indice (posição do item ativo) e --total (quantos itens) vêm do componente.
+*/
+.nav-entalhe {
+  --raio-entalhe: 36px;
+  /* celular: entalhe na borda de cima, centralizado no espaço do item ativo */
+  --mascara: radial-gradient(
+    circle var(--raio-entalhe) at
+      calc((var(--indice) + 0.5) * (100% / var(--total))) -4px,
+    transparent calc(var(--raio-entalhe) - 1px),
+    #000 var(--raio-entalhe)
+  );
+  -webkit-mask-image: var(--mascara);
+  mask-image: var(--mascara);
+}
+
+/* desktop (md = 48rem): barra vertical, entalhe na borda da direita */
+@media (min-width: 48rem) {
+  .nav-entalhe {
+    /* 96px = onde os itens começam (abaixo do logo); 84px = altura de cada item */
+    --mascara: radial-gradient(
+      circle var(--raio-entalhe) at calc(100% + 4px)
+        calc(96px + (var(--indice) + 0.5) * 84px),
+      transparent calc(var(--raio-entalhe) - 1px),
+      #000 var(--raio-entalhe)
+    );
+  }
+}
