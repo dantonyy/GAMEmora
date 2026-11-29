@@ -21,6 +21,13 @@ export const auth = betterAuth({
       disableImplicitLinking: true,
     },
   },
+  user: {
+    // Preferências da pessoa, guardadas na conta para acompanhá-la entre dispositivos
+    additionalFields: {
+      idioma: { type: "string", required: false },
+      modo: { type: "string", required: false },
+    },
+  },
   plugins: [
     username({
       minUsernameLength: 3,
