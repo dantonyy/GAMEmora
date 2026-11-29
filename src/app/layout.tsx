@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body>
+      <body className="pb-24 md:pb-0 md:pl-28">
         <Cabecalho />
         {children}
         <BarraNavegacao />
