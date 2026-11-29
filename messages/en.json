@@ -16,7 +16,8 @@
     "meuPerfil": "My profile",
     "configuracoes": "Settings",
     "conexoes": "Connections",
-    "sair": "Sign out"
+    "sair": "Sign out",
+    "entrar": "Sign in"
   },
   "Inicio": {
     "titulo": "Memory Card",

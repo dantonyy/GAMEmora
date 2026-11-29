@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { authClient } from "@/lib/auth-client";
+import { Link, useRouter } from "@/i18n/navigation";
 
 const itens = [
   {
@@ -57,6 +58,8 @@ function Icone({ children }: { children: React.ReactNode }) {
 
 export function MenuUsuario() {
   const t = useTranslations("MenuUsuario");
+  const router = useRouter();
+  const { data: sessao, isPending } = authClient.useSession();
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -81,6 +84,39 @@ export function MenuUsuario() {
     };
   }, [aberto]);
 
+  async function sair() {
+    setAberto(false);
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  if (isPending) {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-[38px] w-[68px] animate-pulse rounded-full bg-cartao"
+      />
+    );
+  }
+
+  if (!sessao) {
+    return (
+      <Link
+        href="/entrar"
+        className="flex h-[38px] items-center rounded-full bg-primaria px-5 text-sm font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.5)]"
+      >
+        {t("entrar")}
+      </Link>
+    );
+  }
+
+  const nome = sessao.user.name;
+  const inicial = nome.charAt(0).toUpperCase();
+  const identificacao = sessao.user.username
+    ? `@${sessao.user.username}`
+    : sessao.user.email;
+
   return (
     <div ref={raiz} className="relative">
       <button
@@ -92,7 +128,7 @@ export function MenuUsuario() {
         className="flex items-center gap-1.5 rounded-full border border-borda bg-cartao py-[3px] pr-2.5 pl-[3px] text-texto"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primaria to-destaque font-display text-base font-bold text-fundo">
-          D
+          {inicial}
         </span>
         <svg
           width="16"
@@ -116,6 +152,13 @@ export function MenuUsuario() {
           aria-label={t("titulo")}
           className="absolute top-full right-0 z-50 mt-2 w-56 rounded-2xl border border-borda bg-cartao p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
         >
+          <div role="presentation" className="px-2.5 py-2">
+            <p className="truncate text-sm font-semibold">{nome}</p>
+            <p className="truncate text-xs text-texto-suave">{identificacao}</p>
+          </div>
+
+          <div className="mx-1 my-1 h-px bg-borda" />
+
           {itens.map((item) => (
             <Link
               key={item.href}
@@ -134,7 +177,7 @@ export function MenuUsuario() {
           <button
             type="button"
             role="menuitem"
-            onClick={() => setAberto(false)}
+            onClick={sair}
             className="flex h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-rose-300 hover:bg-white/5"
           >
             <Icone>
