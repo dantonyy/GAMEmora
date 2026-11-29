@@ -1,0 +1,25 @@
+{
+  "Metadata": {
+    "titulo": "Memory Card",
+    "descricao": "Rede social para quem ama jogos"
+  },
+  "Navegacao": {
+    "principal": "Navegação principal",
+    "inicio": "Início",
+    "jogos": "Jogos",
+    "biblioteca": "Biblioteca",
+    "perfil": "Perfil"
+  },
+  "MenuUsuario": {
+    "abrir": "Abrir menu do usuário",
+    "titulo": "Menu do usuário",
+    "meuPerfil": "Meu perfil",
+    "configuracoes": "Configurações",
+    "conexoes": "Conexões",
+    "sair": "Sair"
+  },
+  "Inicio": {
+    "titulo": "Memory Card",
+    "subtitulo": "Minha rede social sobre jogos."
+  }
+}

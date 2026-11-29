@@ -1,0 +1,150 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+
+const itens = [
+  {
+    href: "/perfil",
+    chave: "meuPerfil",
+    icone: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+      </>
+    ),
+  },
+  {
+    href: "/configuracoes",
+    chave: "configuracoes",
+    icone: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+      </>
+    ),
+  },
+  {
+    href: "/conexoes",
+    chave: "conexoes",
+    icone: (
+      <>
+        <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" />
+        <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+      </>
+    ),
+  },
+];
+
+function Icone({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function MenuUsuario() {
+  const t = useTranslations("MenuUsuario");
+  const [aberto, setAberto] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!aberto) return;
+
+    function aoClicarFora(evento: MouseEvent) {
+      if (raiz.current && !raiz.current.contains(evento.target as Node)) {
+        setAberto(false);
+      }
+    }
+
+    function aoApertarTecla(evento: KeyboardEvent) {
+      if (evento.key === "Escape") setAberto(false);
+    }
+
+    document.addEventListener("mousedown", aoClicarFora);
+    document.addEventListener("keydown", aoApertarTecla);
+    return () => {
+      document.removeEventListener("mousedown", aoClicarFora);
+      document.removeEventListener("keydown", aoApertarTecla);
+    };
+  }, [aberto]);
+
+  return (
+    <div ref={raiz} className="relative">
+      <button
+        type="button"
+        aria-label={t("abrir")}
+        aria-haspopup="menu"
+        aria-expanded={aberto}
+        onClick={() => setAberto(!aberto)}
+        className="flex items-center gap-1.5 rounded-full border border-borda bg-cartao py-[3px] pr-2.5 pl-[3px] text-texto"
+      >
+        <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primaria to-destaque font-display text-base font-bold text-fundo">
+          D
+        </span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={aberto ? "rotate-180" : ""}
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+
+      {aberto && (
+        <div
+          role="menu"
+          aria-label={t("titulo")}
+          className="absolute top-full right-0 z-50 mt-2 w-56 rounded-2xl border border-borda bg-cartao p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+        >
+          {itens.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              role="menuitem"
+              onClick={() => setAberto(false)}
+              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-white/5"
+            >
+              <Icone>{item.icone}</Icone>
+              {t(item.chave)}
+            </Link>
+          ))}
+
+          <div className="mx-1 my-1.5 h-px bg-borda" />
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => setAberto(false)}
+            className="flex h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-rose-300 hover:bg-white/5"
+          >
+            <Icone>
+              <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5" />
+              <path d="M15 8l-4 4 4 4M11 12h9" />
+            </Icone>
+            {t("sair")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

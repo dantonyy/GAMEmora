@@ -1,19 +1,19 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 
 const itens = [
   {
     href: "/",
-    rotulo: "Início",
+    chave: "inicio",
     icone: (
       <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
     ),
   },
   {
     href: "/jogos",
-    rotulo: "Jogos",
+    chave: "jogos",
     icone: (
       <>
         <rect x="2" y="7" width="20" height="11" rx="5" />
@@ -25,12 +25,12 @@ const itens = [
   },
   {
     href: "/biblioteca",
-    rotulo: "Biblioteca",
+    chave: "biblioteca",
     icone: <path d="M5 4h14v17l-7-4-7 4z" />,
   },
   {
     href: "/perfil",
-    rotulo: "Perfil",
+    chave: "perfil",
     icone: (
       <>
         <circle cx="12" cy="8" r="4" />
@@ -41,11 +41,12 @@ const itens = [
 ];
 
 export function BarraNavegacao() {
+  const t = useTranslations("Navegacao");
   const caminho = usePathname();
 
   return (
     <nav
-      aria-label="Navegação principal"
+      aria-label={t("principal")}
       className="fixed right-5 bottom-4 left-5 flex h-16 items-center justify-between rounded-full border border-borda bg-cartao/90 px-2 shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_24px_rgba(139,92,246,0.25)] backdrop-blur md:top-5 md:right-auto md:bottom-5 md:h-auto md:w-[84px] md:flex-col md:justify-start md:gap-2.5 md:rounded-[32px] md:px-0 md:py-4"
     >
       {itens.map((item) => {
@@ -77,7 +78,7 @@ export function BarraNavegacao() {
               className="flex h-12 items-center gap-1.5 rounded-full bg-primaria px-4 text-sm font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.6)] md:h-[60px] md:w-16 md:flex-col md:justify-center md:gap-0.5 md:rounded-[20px] md:px-0 md:text-[11px]"
             >
               {icone}
-              {item.rotulo}
+              {t(item.chave)}
             </Link>
           );
         }
@@ -86,11 +87,11 @@ export function BarraNavegacao() {
           <Link
             key={item.href}
             href={item.href}
-            aria-label={item.rotulo}
+            aria-label={t(item.chave)}
             className="flex size-12 items-center justify-center rounded-full text-texto-suave md:h-[60px] md:w-16 md:flex-col md:gap-0.5 md:rounded-[20px] md:text-[11px] md:font-semibold"
           >
             {icone}
-            <span className="hidden md:block">{item.rotulo}</span>
+            <span className="hidden md:block">{t(item.chave)}</span>
           </Link>
         );
       })}

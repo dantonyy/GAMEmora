@@ -1,0 +1,25 @@
+{
+  "Metadata": {
+    "titulo": "Memory Card",
+    "descricao": "A social network for people who love games"
+  },
+  "Navegacao": {
+    "principal": "Main navigation",
+    "inicio": "Home",
+    "jogos": "Games",
+    "biblioteca": "Library",
+    "perfil": "Profile"
+  },
+  "MenuUsuario": {
+    "abrir": "Open user menu",
+    "titulo": "User menu",
+    "meuPerfil": "My profile",
+    "configuracoes": "Settings",
+    "conexoes": "Connections",
+    "sair": "Sign out"
+  },
+  "Inicio": {
+    "titulo": "Memory Card",
+    "subtitulo": "My social network about games."
+  }
+}
