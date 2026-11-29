@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Pixelify_Sans, Space_Grotesk } from "next/font/google";
-import Script from "next/script";
+import { Inter, Jersey_10, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Cabecalho } from "@/components/Cabecalho";
 import { BarraNavegacao } from "@/components/BarraNavegacao";
+import { ScriptInline } from "@/components/ScriptInline";
 import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
 import "../globals.css";
 
@@ -19,9 +19,11 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
 });
 
-const pixelifySans = Pixelify_Sans({
+// Fonte pixel dos títulos. Para testar outra, troque só esta linha e o import acima.
+const fontePixel = Jersey_10({
   subsets: ["latin"],
-  variable: "--font-pixelify",
+  weight: "400",
+  variable: "--font-pixel",
 });
 
 // Roda antes da página aparecer: aplica o tema salvo (ou o do sistema)
@@ -50,15 +52,13 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${spaceGrotesk.variable} ${pixelifySans.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${fontePixel.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <ScriptInline html={scriptTema} />
+      </head>
       <body className="pb-24 md:pb-0 md:pl-28">
-        <Script
-          id="script-tema"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: scriptTema }}
-        />
         <NextIntlClientProvider>
           <SincronizarPreferencias />
           <Cabecalho />

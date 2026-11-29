@@ -33,7 +33,7 @@
   --pixel-cor: #1b1740;
 
   /* fonte dos títulos */
-  --fonte-titulo: var(--font-pixelify);
+  --fonte-titulo: var(--font-pixel);
 }
 
 /* Modo escuro do tema padrão */
@@ -55,7 +55,7 @@
   --nota: #ffd84d;
   --sombra: rgba(0, 0, 0, 0.45);
 
-  --pixel-cor: #0a0820;
+  --pixel-cor: #cfc6ff;
 }
 
 /* Expõe as variáveis como classes do Tailwind (bg-fundo, rounded-cartao, shadow-suave...) */
@@ -95,6 +95,11 @@
     var(--pixel-tam) 0 0 0 var(--pixel-cor);
   margin: var(--pixel-tam);
   border-radius: 0;
+}
+
+/* Fonte pixel só tem o peso normal: sem "negrito falso", que borra os pixels */
+.font-display {
+  font-synthesis: none;
 }
 
 body {

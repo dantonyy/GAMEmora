@@ -1,4 +1,15 @@
 {
+  "Topo": {
+    "saudacao": {
+      "manha": "Bom dia",
+      "tarde": "Boa tarde",
+      "noite": "Boa noite",
+      "generica": "Olá"
+    },
+    "pergunta": "O que você está jogando hoje?",
+    "busca": "Buscar jogos",
+    "notificacoes": "Notificações"
+  },
   "Tema": {
     "rotulo": "Tema",
     "claro": "Tema claro",

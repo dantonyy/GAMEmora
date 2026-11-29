@@ -1,4 +1,15 @@
 {
+  "Topo": {
+    "saudacao": {
+      "manha": "Good morning",
+      "tarde": "Good afternoon",
+      "noite": "Good evening",
+      "generica": "Hello"
+    },
+    "pergunta": "What are you playing today?",
+    "busca": "Search games",
+    "notificacoes": "Notifications"
+  },
   "Tema": {
     "rotulo": "Theme",
     "claro": "Light theme",
