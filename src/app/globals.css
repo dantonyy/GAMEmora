@@ -25,6 +25,7 @@
   --amarelo: #ffd84d;
   --menta: #2fd3a0;
   --nota: #1b1740;
+  --tinta: #1b1740; /* texto sobre superfícies sempre claras (selo amarelo, botão branco) */
   --sombra: rgba(60, 40, 160, 0.16);
 
   /* forma */
@@ -53,6 +54,7 @@
   --amarelo: #ffd84d;
   --menta: #2fd3a0;
   --nota: #ffd84d;
+  --tinta: #1b1740;
   --sombra: rgba(0, 0, 0, 0.45);
 
   --pixel-cor: #cfc6ff;
@@ -73,6 +75,7 @@
   --color-amarelo: var(--amarelo);
   --color-menta: var(--menta);
   --color-nota: var(--nota);
+  --color-tinta: var(--tinta);
   --color-pixel: var(--pixel-cor);
 
   --radius-cartao: var(--raio-cartao);

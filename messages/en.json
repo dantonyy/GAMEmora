@@ -39,8 +39,10 @@
     "entrar": "Sign in"
   },
   "Inicio": {
-    "titulo": "Memory Card",
-    "subtitulo": "My social network about games."
+    "titulo": "Home",
+    "emAlta": "Trending",
+    "avaliacoes": "{count, plural, one {# rating} other {# ratings}}",
+    "verJogo": "View game"
   },
   "CriarConta": {
     "titulo": "Create account",

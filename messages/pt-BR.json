@@ -39,8 +39,10 @@
     "entrar": "Entrar"
   },
   "Inicio": {
-    "titulo": "Memory Card",
-    "subtitulo": "Minha rede social sobre jogos."
+    "titulo": "Início",
+    "emAlta": "Em alta",
+    "avaliacoes": "{count, plural, one {# avaliação} other {# avaliações}}",
+    "verJogo": "Ver jogo"
   },
   "CriarConta": {
     "titulo": "Criar conta",
