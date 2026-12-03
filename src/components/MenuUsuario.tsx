@@ -126,7 +126,7 @@ export function MenuUsuario() {
         aria-haspopup="menu"
         aria-expanded={aberto}
         onClick={() => setAberto(!aberto)}
-        className="caixa-pixel flex size-10 items-center justify-center overflow-hidden bg-amarelo font-display text-xl font-bold text-pixel"
+        className="caixa-pixel flex size-10 items-center justify-center overflow-hidden bg-amarelo font-display text-xl font-bold text-tinta"
       >
         {sessao.user.image ? (
           <Image

@@ -82,24 +82,28 @@ export async function buscarHorasPorGenero(userId: string, maxGeneros = 3) {
   return { totalHoras: Math.round(totalMinutos / 60), generos };
 }
 
-// "Amigos jogando": o que as pessoas que você segue fizeram por último.
+// "Atividade de amigos": o que as pessoas que você segue fizeram, da mais nova para a mais velha.
+// Lê o histórico (Activity), não o estado atual da biblioteca. Só atividades públicas.
 export async function buscarAtividadeDeQuemSegue(
   userId: string,
-  quantidade = 3,
+  quantidade = 8,
 ) {
-  return prisma.libraryEntry.findMany({
+  return prisma.activity.findMany({
     where: {
-      status: { in: ["PLAYING", "COMPLETED", "DROPPED"] },
-      user: { followers: { some: { followerId: userId } } },
+      isPublic: true,
+      actor: { followers: { some: { followerId: userId } } },
     },
-    orderBy: { statusChangedAt: "desc" },
+    orderBy: { createdAt: "desc" },
     take: quantidade,
     select: {
       id: true,
+      type: true,
       status: true,
       rating: true,
-      user: { select: { name: true, image: true } },
+      createdAt: true,
+      actor: { select: { name: true, image: true } },
       game: { select: { title: true, slug: true } },
+      target: { select: { name: true } },
     },
   });
 }

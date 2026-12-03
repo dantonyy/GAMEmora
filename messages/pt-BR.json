@@ -57,13 +57,19 @@
     "totalHoras": "{horas, number} h",
     "horasVazio": "Registre as horas jogadas dos seus jogos para ver o gráfico por gênero.",
     "horasEntrar": "Entre para ver suas horas por gênero.",
-    "amigosJogando": "Amigos jogando",
-    "amigosVazio": "Você ainda não segue ninguém. Quando seguir pessoas, o que elas estão jogando aparece aqui.",
-    "amigosEntrar": "Entre para ver o que seus amigos estão jogando.",
-    "acao": {
-      "zerou": "zerou",
-      "abandonou": "abandonou",
-      "jogando": "está jogando"
+    "atividadeAmigos": "Atividade de amigos",
+    "atividadeVazio": "Você ainda não segue ninguém. Quando seguir pessoas, o que elas fazem aparece aqui.",
+    "atividadeEntrar": "Entre para ver a atividade dos seus amigos.",
+    "atividade": {
+      "status": {
+        "PLAYING": "<n>{nome}</n> começou a jogar <j>{jogo}</j>",
+        "COMPLETED": "<n>{nome}</n> zerou <j>{jogo}</j>",
+        "DROPPED": "<n>{nome}</n> abandonou <j>{jogo}</j>",
+        "WANT_TO_PLAY": "<n>{nome}</n> quer jogar <j>{jogo}</j>"
+      },
+      "atualizou": "<n>{nome}</n> atualizou <j>{jogo}</j>",
+      "avaliou": "<n>{nome}</n> avaliou <j>{jogo}</j>",
+      "seguiu": "<n>{nome}</n> começou a seguir <n>{alvo}</n>"
     }
   },
   "CriarConta": {

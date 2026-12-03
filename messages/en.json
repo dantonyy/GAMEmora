@@ -57,13 +57,19 @@
     "totalHoras": "{horas, number} h",
     "horasVazio": "Log the hours you played to see the chart by genre.",
     "horasEntrar": "Sign in to see your hours by genre.",
-    "amigosJogando": "Friends playing",
-    "amigosVazio": "You're not following anyone yet. When you follow people, what they're playing shows up here.",
-    "amigosEntrar": "Sign in to see what your friends are playing.",
-    "acao": {
-      "zerou": "finished",
-      "abandonou": "dropped",
-      "jogando": "is playing"
+    "atividadeAmigos": "Friends activity",
+    "atividadeVazio": "You're not following anyone yet. When you follow people, what they do shows up here.",
+    "atividadeEntrar": "Sign in to see your friends' activity.",
+    "atividade": {
+      "status": {
+        "PLAYING": "<n>{nome}</n> started playing <j>{jogo}</j>",
+        "COMPLETED": "<n>{nome}</n> finished <j>{jogo}</j>",
+        "DROPPED": "<n>{nome}</n> dropped <j>{jogo}</j>",
+        "WANT_TO_PLAY": "<n>{nome}</n> wants to play <j>{jogo}</j>"
+      },
+      "atualizou": "<n>{nome}</n> updated <j>{jogo}</j>",
+      "avaliou": "<n>{nome}</n> rated <j>{jogo}</j>",
+      "seguiu": "<n>{nome}</n> started following <n>{alvo}</n>"
     }
   },
   "CriarConta": {
