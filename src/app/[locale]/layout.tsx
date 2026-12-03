@@ -58,11 +58,14 @@ export default async function LocaleLayout({
       <head>
         <ScriptInline html={scriptTema} />
       </head>
-      <body className="pb-24 md:pb-0 md:pl-28">
+      <body className="pb-24 md:pb-0 md:pl-32">
         <NextIntlClientProvider>
           <SincronizarPreferencias />
-          <Cabecalho />
-          {children}
+          {/* Largura máxima: em telas muito largas o conteúdo não estica */}
+          <div className="mx-auto w-full max-w-[1400px]">
+            <Cabecalho />
+            {children}
+          </div>
           <BarraNavegacao />
         </NextIntlClientProvider>
       </body>

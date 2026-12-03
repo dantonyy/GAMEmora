@@ -64,10 +64,10 @@ export function BarraNavegacao() {
                   aria-current="page"
                   className="relative flex h-full flex-col items-center justify-center gap-1.5 pt-1.5 text-xs font-bold text-texto md:pt-0"
                 >
-                  {/* Círculo que salta para fora da barra */}
+                  {/* Círculo do item ativo, dentro do entalhe da barra */}
                   <span
                     aria-hidden="true"
-                    className="absolute -top-8 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-cartao text-primaria shadow-suave md:top-1/2 md:right-[-32px] md:left-auto md:translate-x-0 md:-translate-y-1/2"
+                    className="absolute -top-5 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-cartao text-primaria shadow-suave md:top-1/2 md:right-[-16px] md:left-auto md:translate-x-0 md:-translate-y-1/2"
                   >
                     <IconePixel nome={item.icone} tamanho={28} />
                     <span className="absolute top-2 right-2 size-1.5 bg-destaque" />

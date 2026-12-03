@@ -51,6 +51,7 @@ export async function buscarJogoEmAlta() {
 }
 
 // "Novos jogos": os lançamentos mais recentes que já têm capa e algumas avaliações.
+// Traz também a data de lançamento, que o cartão mostra embaixo do título.
 export async function buscarNovosJogos(quantidade = 6) {
   "use cache";
   cacheLife("hours");
@@ -63,6 +64,6 @@ export async function buscarNovosJogos(quantidade = 6) {
     },
     orderBy: { releasedAt: "desc" },
     take: quantidade,
-    select: camposDoCartao,
+    select: { ...camposDoCartao, releasedAt: true },
   });
 }

@@ -5,7 +5,7 @@ import { CartaoJogo } from "./CartaoJogo";
 
 export async function NovosJogos() {
   const t = await getTranslations("Inicio");
-  const jogos = await buscarNovosJogos();
+  const jogos = await buscarNovosJogos(20);
 
   if (jogos.length === 0) return null;
 
@@ -29,7 +29,7 @@ export async function NovosJogos() {
               indice === 0 ? "md:-rotate-3" : ""
             }`}
           >
-            <CartaoJogo jogo={jogo} />
+            <CartaoJogo jogo={jogo} lancamento={jogo.releasedAt} />
           </li>
         ))}
       </ul>
