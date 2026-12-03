@@ -44,7 +44,27 @@
     "avaliacoes": "{count, plural, one {# rating} other {# ratings}}",
     "verJogo": "View game",
     "novosJogos": "New games",
-    "verMais": "See more"
+    "verMais": "See more",
+    "continuarJogando": "Continue playing",
+    "continuarVazio": "You're not playing anything yet. Add a game to your library.",
+    "continuarEntrar": "Sign in to see what you're playing.",
+    "explorarJogos": "Explore games",
+    "entrar": "Sign in",
+    "progresso": "Progress",
+    "horasJogadas": "{horas} h played",
+    "suasHoras": "Your hours",
+    "noTotal": "in total",
+    "totalHoras": "{horas, number} h",
+    "horasVazio": "Log the hours you played to see the chart by genre.",
+    "horasEntrar": "Sign in to see your hours by genre.",
+    "amigosJogando": "Friends playing",
+    "amigosVazio": "You're not following anyone yet. When you follow people, what they're playing shows up here.",
+    "amigosEntrar": "Sign in to see what your friends are playing.",
+    "acao": {
+      "zerou": "finished",
+      "abandonou": "dropped",
+      "jogando": "is playing"
+    }
   },
   "CriarConta": {
     "titulo": "Create account",

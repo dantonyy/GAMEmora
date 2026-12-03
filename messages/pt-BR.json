@@ -44,7 +44,27 @@
     "avaliacoes": "{count, plural, one {# avaliação} other {# avaliações}}",
     "verJogo": "Ver jogo",
     "novosJogos": "Novos jogos",
-    "verMais": "Ver mais"
+    "verMais": "Ver mais",
+    "continuarJogando": "Continuar jogando",
+    "continuarVazio": "Você ainda não está jogando nada. Adicione um jogo à sua biblioteca.",
+    "continuarEntrar": "Entre para ver o que você está jogando.",
+    "explorarJogos": "Explorar jogos",
+    "entrar": "Entrar",
+    "progresso": "Progresso",
+    "horasJogadas": "{horas} h jogadas",
+    "suasHoras": "Suas horas",
+    "noTotal": "no total",
+    "totalHoras": "{horas, number} h",
+    "horasVazio": "Registre as horas jogadas dos seus jogos para ver o gráfico por gênero.",
+    "horasEntrar": "Entre para ver suas horas por gênero.",
+    "amigosJogando": "Amigos jogando",
+    "amigosVazio": "Você ainda não segue ninguém. Quando seguir pessoas, o que elas estão jogando aparece aqui.",
+    "amigosEntrar": "Entre para ver o que seus amigos estão jogando.",
+    "acao": {
+      "zerou": "zerou",
+      "abandonou": "abandonou",
+      "jogando": "está jogando"
+    }
   },
   "CriarConta": {
     "titulo": "Criar conta",
