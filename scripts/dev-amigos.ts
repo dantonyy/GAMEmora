@@ -3,17 +3,20 @@ import { prisma } from "../src/lib/prisma";
 
 // SÓ PARA DESENVOLVIMENTO.
 // Cria 3 usuários de teste (sem senha: não dá para entrar com eles), faz a pessoa
-// seguir os 3 e preenche a biblioteca deles com jogos reais do banco.
+// seguir os 3, preenche a biblioteca deles com jogos reais do banco e cria o
+// histórico de atividades (o que alimenta "Atividade de amigos").
 // Pode rodar de novo: atualiza em vez de duplicar.
 //
 // Uso: pnpm exec tsx scripts/dev-amigos.ts seu_nome_de_usuario
 //
 // Para limpar: apague os usuários com e-mail terminando em @teste.local
-// (a biblioteca e os "seguir" deles saem junto, por causa do onDelete: Cascade).
+// (a biblioteca, os "seguir" e as atividades deles saem junto, por causa do
+// onDelete: Cascade).
 
 const nomeUsuario = process.argv[2];
 
 // nota: 0 a 100 em décimos (95 = 9,5); minutos: tempo jogado
+// tipo: o evento que aparece no feed para o status atual
 const amigos = [
   {
     username: "teste_marina",
@@ -22,6 +25,7 @@ const amigos = [
     nota: 95,
     minutos: 2100,
     horasAtras: 2,
+    tipo: "STATUS_CHANGED",
   },
   {
     username: "teste_rafa",
@@ -30,6 +34,7 @@ const amigos = [
     nota: 60,
     minutos: 240,
     horasAtras: 5,
+    tipo: "STATUS_CHANGED",
   },
   {
     username: "teste_lia",
@@ -38,8 +43,11 @@ const amigos = [
     nota: null,
     minutos: 90,
     horasAtras: 9,
+    tipo: "LIBRARY_ADDED",
   },
 ] as const;
+
+const HORA = 3600 * 1000;
 
 async function main() {
   if (!nomeUsuario) {
@@ -68,8 +76,11 @@ async function main() {
     select: { id: true, title: true },
   });
 
+  const idPorUsername: Record<string, string> = {};
+
   for (const [indice, amigo] of amigos.entries()) {
     const jogo = jogos[indice];
+    const quando = new Date(Date.now() - amigo.horasAtras * HORA);
 
     const usuario = await prisma.user.upsert({
       where: { username: amigo.username },
@@ -82,6 +93,7 @@ async function main() {
       },
       update: { name: amigo.nome },
     });
+    idPorUsername[amigo.username] = usuario.id;
 
     await prisma.follow.upsert({
       where: {
@@ -95,7 +107,7 @@ async function main() {
       status: amigo.status,
       minutesPlayed: amigo.minutos,
       rating: amigo.nota,
-      statusChangedAt: new Date(Date.now() - amigo.horasAtras * 3600 * 1000),
+      statusChangedAt: quando,
     };
 
     await prisma.libraryEntry.upsert({
@@ -104,8 +116,60 @@ async function main() {
       update: dados,
     });
 
+    // Atividades: apaga as antigas deste amigo de teste e recria
+    await prisma.activity.deleteMany({ where: { actorId: usuario.id } });
+
+    await prisma.activity.create({
+      data: {
+        actorId: usuario.id,
+        type: amigo.tipo,
+        gameId: jogo.id,
+        status: amigo.status,
+        createdAt: quando,
+      },
+    });
+
+    // Quem tem nota também registra o evento "deu nota", 5 minutos depois
+    if (amigo.nota !== null) {
+      await prisma.activity.create({
+        data: {
+          actorId: usuario.id,
+          type: "RATED",
+          gameId: jogo.id,
+          rating: amigo.nota,
+          createdAt: new Date(quando.getTime() + 5 * 60 * 1000),
+        },
+      });
+    }
+
     console.log(`${amigo.nome}: ${amigo.status} em ${jogo.title}`);
   }
+
+  // O Rafa passou a seguir a Lia ontem (cria o "seguir" e o evento)
+  const rafaId = idPorUsername["teste_rafa"];
+  const liaId = idPorUsername["teste_lia"];
+
+  await prisma.follow.upsert({
+    where: {
+      followerId_followingId: { followerId: rafaId, followingId: liaId },
+    },
+    create: { followerId: rafaId, followingId: liaId },
+    update: {},
+  });
+
+  await prisma.activity.create({
+    data: {
+      actorId: rafaId,
+      type: "FOLLOWED",
+      targetUserId: liaId,
+      createdAt: new Date(Date.now() - 26 * HORA),
+    },
+  });
+
+  const total = await prisma.activity.count({
+    where: { actorId: { in: Object.values(idPorUsername) } },
+  });
+  console.log(`Atividades dos amigos de teste: ${total}`);
 }
 
 main()

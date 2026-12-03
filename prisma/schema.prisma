@@ -41,6 +41,7 @@ model Game {
   platforms            Platform[]
   companies            GameCompany[]
   libraryEntries       LibraryEntry[]
+  activities           Activity[]
 
   @@map("games")
 }
@@ -138,6 +139,41 @@ model Follow {
   @@map("follows")
 }
 
+// Tipos de atividade que aparecem no feed. Novos tipos (ex.: POSTED) entram por migration.
+enum ActivityType {
+  LIBRARY_ADDED   // adicionou um jogo à biblioteca
+  STATUS_CHANGED  // mudou o status (jogando, zerou, abandonou...)
+  RATED           // deu ou mudou a nota
+  FOLLOWED        // passou a seguir alguém
+}
+
+// Histórico de eventos de uma pessoa: uma linha por coisa que ela fez.
+// A LibraryEntry guarda o estado atual; a Activity guarda o que aconteceu e quando.
+model Activity {
+  id           Int          @id @default(autoincrement())
+  actorId      String
+  type         ActivityType
+  // Jogo envolvido (vazio em FOLLOWED)
+  gameId       Int?
+  // Novo status (LIBRARY_ADDED e STATUS_CHANGED)
+  status       LibraryStatus?
+  // Nota dada, de 0 a 100 em décimos (RATED)
+  rating       Int?
+  // Pessoa seguida (FOLLOWED)
+  targetUserId String?
+  // Só atividades públicas aparecem no feed dos outros
+  isPublic     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+
+  actor        User         @relation("ActivityActor", fields: [actorId], references: [id], onDelete: Cascade)
+  game         Game?        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  target       User?        @relation("ActivityTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("activities")
+}
+
 model User {
   id              String    @id
   name            String
@@ -155,6 +191,8 @@ model User {
   library         LibraryEntry[]
   following       Follow[]  @relation("Following")
   followers       Follow[]  @relation("Followers")
+  activities      Activity[] @relation("ActivityActor")
+  targetedBy      Activity[] @relation("ActivityTarget")
 
   @@map("user")
 }
