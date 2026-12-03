@@ -2,12 +2,42 @@
 
 Lista do que foi adiado ou descoberto no caminho. Atualizar sempre.
 
+## Biblioteca e seguidores (em andamento)
+
+- [ ] Tabelas `LibraryEntry` e `Follow` (migration `biblioteca_e_seguidores`).
+- [ ] Consultas em `src/lib/biblioteca.ts` e as seções de Início (Continuar jogando,
+      Suas horas, Amigos jogando) lendo do banco, com estado vazio.
+- [ ] Script de dados de teste **só para desenvolvimento** (jogos na biblioteca e
+      usuários de teste que você segue).
+- [ ] Ações de salvar: validar nota de 0 a 100 em décimos (múltiplos de 5), e não deixar
+      alguém seguir a si mesmo (o banco não impõe isso).
+- [ ] Atualizar `statusChangedAt` sempre que o status de um jogo mudar.
+- [ ] Página do jogo com "Adicionar à biblioteca" (status, nota, horas jogadas).
+- [ ] Horas jogadas: por enquanto informadas à mão; integrações (Steam etc.) preencherão.
+
+## Comunidade (posts e fórum por jogo)
+
+Ver `visao.md`. Ordem sugerida:
+
+- [ ] Posts v1: tipos conquista, resultado de partida, gacha e discussão; formulário manual;
+      fórum do jogo; feed; página pública do post.
+- [ ] Regra: publicar só com o jogo na biblioteca como Jogando, Zerado ou Abandonado
+      (conferir no servidor). Definir o que acontece com posts antigos se a pessoa
+      voltar o jogo para "Quero jogar" (sugestão: ficam).
+- [ ] Faixa de posts no Início (com a alternativa "em alta na comunidade" para quem não
+      segue ninguém).
+- [ ] Card de compartilhar: imagem gerada pelo Next (`ImageResponse`), botão de compartilhar
+      do celular, links para WhatsApp, X e Telegram e download para o Instagram.
+- [ ] Comentários em árvore e reações.
+- [ ] Guias (fixar), pedidos de ajuda (marcar resolvido), curiosidades.
+- [ ] Moderação: denunciar, remover, limite de postagens contra spam. Termos de uso e
+      política de privacidade antes de abrir ao público.
+- [ ] Upload de imagens pelos usuários (armazenamento e moderação de imagem).
+- [ ] Integrações (Riot, Steam) preenchendo posts automaticamente.
+
 ## Interface (redesign em andamento)
 
-- [ ] Página Início: Continuar jogando, Novos jogos, Suas horas e Amigos jogando
-      (por enquanto com dados de exemplo, até existirem biblioteca, horas e amigos).
-- [ ] Ajustar a margem do conteúdo no desktop (o círculo do menu encosta nele) e a
-      coluna de amigos à direita.
+- [ ] Ajustar a margem do conteúdo no desktop (o círculo do menu encosta nele).
 - [ ] Páginas ainda inexistentes (links dão 404): `/jogos`, `/jogos/[slug]`,
       `/biblioteca`, `/perfil` (futuro `/u/[usuario]`), `/conexoes`.
 - [ ] Busca do topo e sino de notificações: só visuais, sem função.
@@ -50,15 +80,16 @@ Lista do que foi adiado ou descoberto no caminho. Atualizar sempre.
       projeto for monetizado, rever.
 - [ ] Reduzir `SOBREPOSICAO_MS` (hoje 24 h) se a atualização diária
       ficar lenta.
-- [ ] Testar o `SETUP.md` do zero no notebook (inclui as migrations de autenticação e de
-      preferências).
+- [ ] Testar o `SETUP.md` do zero no notebook (inclui as migrations de autenticação,
+      preferências e biblioteca).
 - [ ] Atualizar as instruções do Projeto no Claude (ainda citam o nome antigo, GAMEmora,
       e a direção A).
 
 ## Dados
 
 - [ ] Só 17,8% dos jogos (4.952 de 27.886) têm tempo para zerar no
-      IGDB. Avaliar fonte complementar.
+      IGDB. Avaliar fonte complementar. Isso limita o "progresso" de Continuar jogando,
+      que é calculado a partir do tempo para zerar.
 - [ ] Nota do Metacritic: sem API oficial. Opção: RAWG (plano gratuito
       não comercial, link de volta obrigatório). O IGDB já traz nota
       agregada de críticas (`criticRating`).
@@ -70,6 +101,6 @@ Lista do que foi adiado ou descoberto no caminho. Atualizar sempre.
 
 - [ ] Migrar do Prisma 7 para o 8 quando o 8 for estável
       (guia oficial de migração do Prisma).
-- [ ] Biblioteca, notas e perfil público (dependem das decisões em `design.md`).
+- [ ] Perfil público (depende da decisão da URL em `design.md`).
 - [ ] PWA e cards compartilháveis.
 - [ ] Integrações: Steam, Riot, DBD, gacha.

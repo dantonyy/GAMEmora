@@ -41,12 +41,20 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
 
 ## Páginas
 
-- **Início:** destaque "Em alta" (feito, com dados reais do IGDB). Faltam: Continuar jogando,
-  Novos jogos, Suas horas e Amigos jogando (coluna de amigos à direita no desktop).
+- **Início**, de cima para baixo: destaque "Em alta" (feito, dados reais do IGDB); **faixa
+  de posts de quem você segue** (em destaque, logo abaixo do "Em alta", no formato da faixa
+  de "Novos jogos"); Novos jogos (feito); à direita no desktop, Continuar jogando e Suas
+  horas; embaixo, Amigos jogando.
+  - A faixa de posts nunca fica vazia: quem ainda não segue ninguém vê os posts em alta da
+    comunidade e um convite para seguir pessoas.
+  - Continuar jogando, Suas horas e Amigos jogando leem da biblioteca e dos seguidores
+    (sem dados de exemplo), com estado vazio quando não há nada.
 - **Jogos:** catálogo com busca e filtros por gênero (a desenhar na direção D).
+- **Página do jogo:** dados do IGDB, "Adicionar à biblioteca" (status, nota, horas) e o
+  fórum do jogo (fase da comunidade). A desenhar.
 - **Perfil:** a redesenhar na direção D (vitrine de 4 favoritos, abas Jogando, Jogados,
   Quero jogar e Atividade).
-- **Página do jogo, Biblioteca, Conexões:** ainda a desenhar.
+- **Biblioteca, Conexões:** ainda a desenhar.
 - **Configurações, Entrar, Criar conta:** funcionam, com o visual novo só nas cores e fontes.
 
 ## Temas futuros
@@ -57,12 +65,19 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 
 ## A decidir
 
-- Escala de nota: estrelas 1-5, 0-10 ou 0-100 (hoje o destaque mostra a nota do IGDB, 0-100).
-- Status da biblioteca (sugestão: Quero jogar, Jogando, Zerado, Abandonado).
 - URL do perfil: `/u/danto`.
-- App social (feed e amigos) ou diário pessoal.
+- Quem aparece no fórum de um jogo sem login (leitura aberta, mas e o perfil dos autores?).
+- O feed do Início também deve incluir posts dos jogos da biblioteca da pessoa, além dos
+  de quem ela segue?
 
 ## Decidido
 
 - Login do MVP: e-mail e senha, nome de usuário e Discord (Google e X depois).
 - Preferências de idioma e tema acompanham a conta (salvas no banco).
+- O app é social (seguir, feed, comunidade por jogo), não um diário pessoal.
+- Nota de 0 a 10, com meio ponto.
+- Status da biblioteca: Quero jogar, Jogando, Zerado, Abandonado.
+- Seguir é de mão única, sem aprovação.
+- Fórum por jogo: leitura aberta; publicar exige o jogo na biblioteca como Jogando, Zerado
+  ou Abandonado.
+- Feed do Início: faixa de posts de quem a pessoa segue, em destaque.
