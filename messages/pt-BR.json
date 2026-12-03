@@ -42,7 +42,9 @@
     "titulo": "Início",
     "emAlta": "Em alta",
     "avaliacoes": "{count, plural, one {# avaliação} other {# avaliações}}",
-    "verJogo": "Ver jogo"
+    "verJogo": "Ver jogo",
+    "novosJogos": "Novos jogos",
+    "verMais": "Ver mais"
   },
   "CriarConta": {
     "titulo": "Criar conta",

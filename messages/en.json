@@ -42,7 +42,9 @@
     "titulo": "Home",
     "emAlta": "Trending",
     "avaliacoes": "{count, plural, one {# rating} other {# ratings}}",
-    "verJogo": "View game"
+    "verJogo": "View game",
+    "novosJogos": "New games",
+    "verMais": "See more"
   },
   "CriarConta": {
     "titulo": "Create account",

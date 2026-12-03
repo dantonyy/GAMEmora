@@ -49,3 +49,20 @@ export async function buscarJogoEmAlta() {
     select: camposDoCartao,
   });
 }
+
+// "Novos jogos": os lançamentos mais recentes que já têm capa e algumas avaliações.
+export async function buscarNovosJogos(quantidade = 6) {
+  "use cache";
+  cacheLife("hours");
+
+  return prisma.game.findMany({
+    where: {
+      coverImageId: { not: null },
+      releasedAt: { lte: new Date() },
+      totalRatingCount: { gte: 5 },
+    },
+    orderBy: { releasedAt: "desc" },
+    take: quantidade,
+    select: camposDoCartao,
+  });
+}
