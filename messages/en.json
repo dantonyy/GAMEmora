@@ -195,6 +195,29 @@
       "emUso": "This Steam account is already linked to someone else."
     }
   },
+  "Catalogo": {
+    "titulo": "Games",
+    "buscar": "Search games by name",
+    "buscarBotao": "Search",
+    "resultados": "{total, plural, one {# game} other {# games}}",
+    "vazio": "There are no games in the catalog yet.",
+    "vazioBusca": "No games found for “{busca}”.",
+    "limpar": "Clear search",
+    "paginacao": "Pagination",
+    "anterior": "Previous",
+    "proxima": "Next",
+    "pagina": "Page {atual} of {total}",
+    "ordenar": "Sort by",
+    "notaAviso": "Only games with {minimo} or more ratings are shown in this order.",
+    "ordem": {
+      "populares": "Most popular",
+      "nota": "Highest rated",
+      "recentes": "Newest releases",
+      "antigos": "Oldest",
+      "az": "A–Z",
+      "za": "Z–A"
+    }
+  },
   "Biblioteca": {
     "titulo": "Library",
     "filtrar": "Filter by status",

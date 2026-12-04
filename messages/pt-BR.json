@@ -195,6 +195,29 @@
       "emUso": "Esta conta Steam já está vinculada a outra pessoa."
     }
   },
+  "Catalogo": {
+    "titulo": "Jogos",
+    "buscar": "Buscar jogo pelo nome",
+    "buscarBotao": "Buscar",
+    "resultados": "{total, plural, one {# jogo} other {# jogos}}",
+    "vazio": "Ainda não há jogos no catálogo.",
+    "vazioBusca": "Nenhum jogo encontrado para “{busca}”.",
+    "limpar": "Limpar busca",
+    "paginacao": "Paginação",
+    "anterior": "Anterior",
+    "proxima": "Próxima",
+    "pagina": "Página {atual} de {total}",
+    "ordenar": "Ordenar por",
+    "notaAviso": "Nesta ordem, só aparecem jogos com {minimo} avaliações ou mais.",
+    "ordem": {
+      "populares": "Mais populares",
+      "nota": "Melhor nota",
+      "recentes": "Lançamentos recentes",
+      "antigos": "Mais antigos",
+      "az": "A–Z",
+      "za": "Z–A"
+    }
+  },
   "Biblioteca": {
     "titulo": "Biblioteca",
     "filtrar": "Filtrar por status",
