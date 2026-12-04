@@ -78,6 +78,26 @@
       "seguiu": "<n>{nome}</n> started following <n>{alvo}</n>"
     }
   },
+  "Jogo": {
+    "lancamento": "Release",
+    "semData": "To be announced",
+    "avaliacoes": "{count, plural, one {# rating} other {# ratings}}",
+    "generos": "Genres",
+    "plataformas": "Platforms",
+    "sobre": "About the game",
+    "resumoIngles": "Summary in English, as provided by IGDB.",
+    "tempoParaZerar": "Time to beat",
+    "horasAprox": "~{horas, number} h",
+    "ritmoRapido": "Quick run",
+    "ritmoNormal": "Normal",
+    "ritmoCompleto": "Complete",
+    "tempoVazio": "IGDB doesn't have the time to beat for this game yet.",
+    "empresas": "Made by",
+    "desenvolvedora": "Developer",
+    "publicadora": "Publisher",
+    "fonte": "Game data:",
+    "verNoIgdb": "view on IGDB"
+  },
   "CriarConta": {
     "titulo": "Create account",
     "nome": "Name",

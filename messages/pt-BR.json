@@ -78,6 +78,26 @@
       "seguiu": "<n>{nome}</n> começou a seguir <n>{alvo}</n>"
     }
   },
+  "Jogo": {
+    "lancamento": "Lançamento",
+    "semData": "Data a anunciar",
+    "avaliacoes": "{count, plural, one {# avaliação} other {# avaliações}}",
+    "generos": "Gêneros",
+    "plataformas": "Plataformas",
+    "sobre": "Sobre o jogo",
+    "resumoIngles": "Resumo em inglês, como vem do IGDB.",
+    "tempoParaZerar": "Tempo para zerar",
+    "horasAprox": "~{horas, number} h",
+    "ritmoRapido": "Direto ao ponto",
+    "ritmoNormal": "Normal",
+    "ritmoCompleto": "Completo",
+    "tempoVazio": "O IGDB ainda não tem o tempo para zerar deste jogo.",
+    "empresas": "Quem fez",
+    "desenvolvedora": "Desenvolvedora",
+    "publicadora": "Publicadora",
+    "fonte": "Dados dos jogos:",
+    "verNoIgdb": "ver no IGDB"
+  },
   "CriarConta": {
     "titulo": "Criar conta",
     "nome": "Nome",

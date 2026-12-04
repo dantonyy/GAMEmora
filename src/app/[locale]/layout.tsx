@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Jersey_10, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
@@ -60,13 +61,22 @@ export default async function LocaleLayout({
       </head>
       <body className="pb-24 md:pb-0 md:pl-32">
         <NextIntlClientProvider>
-          <SincronizarPreferencias />
+          {/* Os dois componentes abaixo leem o endereço da página (usePathname).
+              Em rotas como /jogos/[slug] ele só existe na requisição, então ficam
+              em <Suspense> para não travar a pré-renderização do resto. */}
+          <Suspense fallback={null}>
+            <SincronizarPreferencias />
+          </Suspense>
+
           {/* Largura máxima: em telas muito largas o conteúdo não estica */}
           <div className="mx-auto w-full max-w-[1400px]">
             <Cabecalho />
             {children}
           </div>
-          <BarraNavegacao />
+
+          <Suspense fallback={null}>
+            <BarraNavegacao />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

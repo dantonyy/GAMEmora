@@ -67,3 +67,37 @@ export async function buscarNovosJogos(quantidade = 6) {
     select: { ...camposDoCartao, releasedAt: true },
   });
 }
+
+// Página do jogo: tudo o que o IGDB trouxe sobre ele. Vazio se o slug não existe.
+// O slug é argumento, então o Next guarda uma versão em cache por jogo.
+export async function buscarJogoPorSlug(slug: string) {
+  "use cache";
+  cacheLife("hours");
+
+  return prisma.game.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      summary: true,
+      releasedAt: true,
+      coverImageId: true,
+      igdbUrl: true,
+      totalRating: true,
+      totalRatingCount: true,
+      timeToBeatHastily: true, // segundos, como vêm do IGDB
+      timeToBeatNormally: true,
+      timeToBeatCompletely: true,
+      genres: { select: { id: true, name: true } },
+      platforms: { select: { id: true, name: true } },
+      companies: {
+        select: {
+          developer: true,
+          publisher: true,
+          company: { select: { id: true, name: true } },
+        },
+      },
+    },
+  });
+}
