@@ -406,6 +406,14 @@
     "listaSeguindo": "Following",
     "voltarAoPerfil": "Back to {nome}'s profile",
     "semSeguidores": "No followers yet.",
-    "semSeguindo": "Not following anyone yet."
+    "semSeguindo": "Not following anyone yet.",
+    "vitrineTitulo": "Showcase",
+    "jogoDoMomento": "Game of the moment",
+    "favoritoPosicao": "Favorite {n}",
+    "favoritoEscolher": "Choose a game…",
+    "favoritoRemover": "Remove from showcase",
+    "favoritoRepetido": "That game is already on your list.",
+    "favoritoErro": "Could not save. Try again.",
+    "vitrineSemBiblioteca": "Add games to your library to build your showcase."
   }
 }

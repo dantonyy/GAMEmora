@@ -1,0 +1,161 @@
+import Image from "next/image";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import {
+  buscarVitrine,
+  PRIMEIRO_FAVORITO,
+  SLOT_DO_MOMENTO,
+  ULTIMO_FAVORITO,
+} from "@/lib/favoritos";
+import { urlCapa } from "@/lib/jogos";
+import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
+import { SeletorDeFavorito } from "./SeletorDeFavorito";
+
+type JogoDaVitrine = {
+  id: number;
+  title: string;
+  slug: string;
+  coverImageId: string | null;
+};
+
+const SLOTS_DA_LISTA = Array.from(
+  { length: ULTIMO_FAVORITO - PRIMEIRO_FAVORITO + 1 },
+  (_, indice) => PRIMEIRO_FAVORITO + indice,
+);
+
+const classeDoRotulo =
+  "text-xs font-bold tracking-wide text-texto-suave uppercase";
+
+// Cartão de um jogo da vitrine (ou o espaço vazio, que só o dono vê)
+function CartaoDaVitrine({
+  jogo,
+  textoVazio,
+}: {
+  jogo: JogoDaVitrine | null;
+  textoVazio: string;
+}) {
+  if (!jogo) {
+    return (
+      <div className="flex aspect-[3/4] items-center justify-center rounded-cartao border-2 border-dashed border-borda p-2 text-center text-xs text-texto-suave">
+        {textoVazio}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={`/jogos/${jogo.slug}`}
+      className="relative block aspect-[3/4] overflow-hidden rounded-cartao bg-cartao shadow-suave"
+    >
+      {jogo.coverImageId && (
+        <Image
+          src={urlCapa(jogo.coverImageId)}
+          alt=""
+          fill
+          sizes="(min-width: 768px) 196px, 144px"
+          className="object-cover"
+        />
+      )}
+      <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 font-display text-lg leading-none text-white">
+        {jogo.title}
+      </span>
+    </Link>
+  );
+}
+
+export async function VitrineDoPerfil({
+  params,
+}: {
+  params: Promise<{ usuario: string }>;
+}) {
+  const { usuario } = await params;
+  const [t, sessao] = await Promise.all([
+    getTranslations("PerfilPublico"),
+    obterSessao(),
+  ]);
+
+  const dono = await prisma.user.findUnique({
+    where: { username: usuario.toLowerCase() },
+    select: { id: true },
+  });
+  // Se a pessoa não existe, o cabeçalho já mostrou o 404.
+  if (!dono) return null;
+
+  const souEu = sessao?.user.id === dono.id;
+  const vitrine = await buscarVitrine(dono.id);
+  const porSlot = new Map(
+    vitrine.favoritos.map((favorito) => [favorito.slot, favorito.game]),
+  );
+
+  // Visitante não vê uma vitrine vazia
+  if (!souEu && !vitrine.momento && porSlot.size === 0) return null;
+
+  // Só o dono escolhe, e só entre os jogos da própria biblioteca
+  const opcoes = souEu
+    ? (
+        await prisma.libraryEntry.findMany({
+          where: { userId: dono.id },
+          orderBy: { game: { title: "asc" } },
+          select: { game: { select: { id: true, title: true } } },
+        })
+      ).map((entrada) => entrada.game)
+    : [];
+
+  const mostrarMomento = souEu || vitrine.momento !== null;
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="font-display text-2xl font-bold">{t("vitrineTitulo")}</h2>
+
+      <div className="flex flex-col gap-5 md:flex-row">
+        {mostrarMomento && (
+          <div className="flex w-40 shrink-0 flex-col gap-2 md:w-52">
+            <p className={classeDoRotulo}>{t("jogoDoMomento")}</p>
+            <CartaoDaVitrine
+              jogo={vitrine.momento}
+              textoVazio={t("favoritoEscolher")}
+            />
+            {souEu && (
+              <SeletorDeFavorito
+                slot={SLOT_DO_MOMENTO}
+                atual={vitrine.momento?.id ?? null}
+                opcoes={opcoes}
+                rotulo={t("jogoDoMomento")}
+              />
+            )}
+          </div>
+        )}
+
+        <ul className="grid flex-1 grid-cols-3 gap-3 md:grid-cols-5">
+          {SLOTS_DA_LISTA.map((slot) => {
+            const jogo = porSlot.get(slot) ?? null;
+            if (!jogo && !souEu) return null;
+
+            return (
+              <li key={slot} className="flex flex-col gap-2">
+                <p className={classeDoRotulo}>#{slot}</p>
+                <CartaoDaVitrine
+                  jogo={jogo}
+                  textoVazio={t("favoritoEscolher")}
+                />
+                {souEu && (
+                  <SeletorDeFavorito
+                    slot={slot}
+                    atual={jogo?.id ?? null}
+                    opcoes={opcoes}
+                    rotulo={t("favoritoPosicao", { n: slot })}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {souEu && opcoes.length === 0 && (
+        <p className="text-sm text-texto-suave">{t("vitrineSemBiblioteca")}</p>
+      )}
+    </section>
+  );
+}
