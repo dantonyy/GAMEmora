@@ -397,6 +397,9 @@
     "seguir": "Seguir",
     "jaSeguindo": "Seguindo",
     "deixarDeSeguir": "Deixar de seguir",
-    "entrarParaSeguir": "Entrar para seguir"
+    "entrarParaSeguir": "Entrar para seguir",
+    "bibliotecaTitulo": "Biblioteca",
+    "bibliotecaVazia": "Ainda não há jogos na biblioteca.",
+    "abasDaBiblioteca": "Jogos por status"
   }
 }

@@ -1,15 +1,18 @@
 import { Suspense } from "react";
+import { BibliotecaDoPerfil } from "@/components/BibliotecaDoPerfil";
 import { CabecalhoDoPerfil } from "@/components/CabecalhoDoPerfil";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
 export default function PerfilPublicoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ usuario: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
   return (
     <TransicaoPagina>
-      <main className="flex flex-col gap-5 px-4 pb-6 md:px-6">
+      <main className="flex flex-col gap-8 px-4 pb-6 md:px-6">
         <Suspense
           fallback={
             <div
@@ -19,6 +22,17 @@ export default function PerfilPublicoPage({
           }
         >
           <CabecalhoDoPerfil params={params} />
+        </Suspense>
+
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="h-64 animate-pulse rounded-cartao bg-cartao"
+            />
+          }
+        >
+          <BibliotecaDoPerfil params={params} searchParams={searchParams} />
         </Suspense>
       </main>
     </TransicaoPagina>

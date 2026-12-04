@@ -397,6 +397,9 @@
     "seguir": "Follow",
     "jaSeguindo": "Following",
     "deixarDeSeguir": "Unfollow",
-    "entrarParaSeguir": "Sign in to follow"
+    "entrarParaSeguir": "Sign in to follow",
+    "bibliotecaTitulo": "Library",
+    "bibliotecaVazia": "No games in the library yet.",
+    "abasDaBiblioteca": "Games by status"
   }
 }
