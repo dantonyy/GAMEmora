@@ -28,12 +28,32 @@ export async function AtividadeDeAmigos() {
       {atividades.length > 0 ? (
         <ul className="mt-3 divide-y divide-borda rounded-cartao bg-cartao shadow-suave">
           {atividades.map((item, indice) => {
-            const nome = item.actor.name.split(" ")[0];
+            const primeiroNome = item.actor.name.split(" ")[0];
 
-            // Tags usadas nas frases das mensagens: <n> nome em negrito, <j> link do jogo
-            const negrito = (chunks: ReactNode) => (
-              <strong className="font-bold text-texto">{chunks}</strong>
-            );
+            // Tags usadas nas frases das mensagens: <n> nome em negrito (com link
+            // para o perfil), <j> link do jogo.
+            // A 1ª <n> da frase é quem fez a atividade; a 2ª (só em "seguiu") é
+            // quem foi seguido. Sem username não existe página: fica só o texto.
+            let nomesDesenhados = 0;
+            const negrito = (chunks: ReactNode) => {
+              const usuario =
+                nomesDesenhados === 0
+                  ? item.actor.username
+                  : (item.target?.username ?? null);
+              nomesDesenhados += 1;
+
+              return (
+                <strong className="font-bold text-texto">
+                  {usuario ? (
+                    <Link href={`/u/${usuario}`} className="hover:underline">
+                      {chunks}
+                    </Link>
+                  ) : (
+                    chunks
+                  )}
+                </strong>
+              );
+            };
             const linkDoJogo = (chunks: ReactNode) =>
               item.game ? (
                 <Link
@@ -47,7 +67,7 @@ export async function AtividadeDeAmigos() {
               );
 
             const valores = {
-              nome,
+              nome: primeiroNome,
               jogo: item.game?.title ?? "",
               alvo: item.target?.name.split(" ")[0] ?? "",
               n: negrito,
@@ -80,7 +100,7 @@ export async function AtividadeDeAmigos() {
                     aria-hidden="true"
                     className={`caixa-pixel flex size-10 shrink-0 items-center justify-center font-display text-xl text-tinta ${CORES[indice % CORES.length]}`}
                   >
-                    {nome.charAt(0).toUpperCase()}
+                    {primeiroNome.charAt(0).toUpperCase()}
                   </span>
                 )}
 

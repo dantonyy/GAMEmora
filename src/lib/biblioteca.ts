@@ -101,9 +101,9 @@ export async function buscarAtividadeDeQuemSegue(
       status: true,
       rating: true,
       createdAt: true,
-      actor: { select: { name: true, image: true } },
+      actor: { select: { name: true, username: true, image: true } },
       game: { select: { title: true, slug: true } },
-      target: { select: { name: true } },
+      target: { select: { name: true, username: true } },
     },
   });
 }
