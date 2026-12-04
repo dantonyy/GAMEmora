@@ -14,6 +14,7 @@ ficam no fim do canvas).
 - Fontes: **Jersey 10** (títulos, pixel) e **Inter** (texto). A Pixelify Sans foi testada e
   descartada porque "f" e "i" ficavam confusos.
 - Celular primeiro (PWA), com layout próprio para telas largas (`md:`).
+- Em telas muito largas o conteúdo fica centralizado, com no máximo 1400 px.
 
 ## Paleta (tema padrão)
 
@@ -34,6 +35,10 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
 
 - **Menu:** barra flutuante com o item ativo num círculo que sai da barra, com um entalhe.
   Celular: embaixo. Desktop: vertical, à esquerda, com o logo pixel no topo.
+  O centro do círculo fica um pouco para dentro da barra e o entalhe é maior que o círculo,
+  para sobrar espaço até o conteúdo. As medidas são as variáveis `--recuo` e
+  `--raio-entalhe` em `BarraNavegacao.css`.
+  - Ideia futura: uma variante com o item ativo num quadrado pixel (como opção de tema).
 - **Topo:** saudação ("Bom dia, Nome"), busca em pílula, seletor de idioma, botão de tema
   (sol/lua), sino e avatar (menu do usuário). No celular, o logo e os controles ficam numa
   linha, e a saudação e a busca vêm abaixo.
@@ -41,20 +46,30 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
 
 ## Páginas
 
-- **Início**, de cima para baixo: destaque "Em alta" (feito, dados reais do IGDB); **faixa
-  de posts de quem você segue** (em destaque, logo abaixo do "Em alta", no formato da faixa
-  de "Novos jogos"); Novos jogos (feito); à direita no desktop, Continuar jogando e Suas
-  horas; embaixo, Amigos jogando.
+- **Início**, no desktop em duas colunas (no celular tudo empilha):
+  - Coluna da esquerda: destaque "Em alta" (feito, dados reais do IGDB; **vai virar um
+    carrossel de banners**, ver `pendencias.md`); **faixa de posts de quem você segue**
+    (em destaque, logo abaixo do destaque, no formato da faixa de "Novos jogos"); Novos
+    jogos (feito: os 20 lançamentos mais recentes, do mais novo para o mais antigo, com a
+    data de lançamento no cartão, numa fileira que rola para o lado).
+  - Coluna da direita: Continuar jogando, Suas horas e **Atividade de amigos** (feito).
   - A faixa de posts nunca fica vazia: quem ainda não segue ninguém vê os posts em alta da
     comunidade e um convite para seguir pessoas.
-  - Continuar jogando, Suas horas e Amigos jogando leem da biblioteca e dos seguidores
-    (sem dados de exemplo), com estado vazio quando não há nada.
+  - Continuar jogando, Suas horas e Atividade de amigos leem do banco (sem dados de
+    exemplo), com estado vazio quando não há nada.
+  - **Atividade de amigos:** lista vertical, da mais nova para a mais velha, com avatar,
+    frase ("Marina zerou God of War"), tempo relativo e o selo da nota nas avaliações. Lê o
+    histórico (`Activity`) de quem a pessoa segue, só o que for público.
+  - **Suas horas:** soma só os jogos que têm horas e avisa quantos jogos estão sem (horas
+    são opcionais). Números estimados aparecem com "~".
 - **Jogos:** catálogo com busca e filtros por gênero (a desenhar na direção D).
-- **Página do jogo:** dados do IGDB, "Adicionar à biblioteca" (status, nota, horas) e o
-  fórum do jogo (fase da comunidade). A desenhar.
-- **Perfil:** a redesenhar na direção D (vitrine de 4 favoritos, abas Jogando, Jogados,
-  Quero jogar e Atividade).
-- **Biblioteca, Conexões:** ainda a desenhar.
+- **Página do jogo:** dados do IGDB, "Adicionar à biblioteca" (status, nota, horas com
+  origem e estimativa) e o fórum do jogo (fase da comunidade). A desenhar.
+- **Perfil:** **híbrido**, vitrine visual em cima (3 a 5 jogos favoritos, o "jogo que
+  representa você", gêneros e plataformas) e estatísticas embaixo. Abas Jogando, Jogados,
+  Quero jogar, Pausados e Atividade. A redesenhar na direção D.
+- **Biblioteca, Conexões:** ainda a desenhar. Conexões separa três tipos: identidade
+  (links), dados (importação, como a Steam) e destinos de compartilhamento.
 - **Configurações, Entrar, Criar conta:** funcionam, com o visual novo só nas cores e fontes.
 
 ## Temas futuros
@@ -69,15 +84,24 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 - Quem aparece no fórum de um jogo sem login (leitura aberta, mas e o perfil dos autores?).
 - O feed do Início também deve incluir posts dos jogos da biblioteca da pessoa, além dos
   de quem ela segue?
+- Privacidade da atividade e do perfil: cada pessoa poder esconder tudo ou só certos tipos
+  (hoje todo evento nasce público, o campo `isPublic` já existe).
 
 ## Decidido
 
 - Login do MVP: e-mail e senha, nome de usuário e Discord (Google e X depois).
 - Preferências de idioma e tema acompanham a conta (salvas no banco).
-- O app é social (seguir, feed, comunidade por jogo), não um diário pessoal.
+- O app é social (seguir, feed, comunidade por jogo), não um diário pessoal. Equilibrado,
+  com a identidade (perfil e histórico) no centro.
 - Nota de 0 a 10, com meio ponto.
-- Status da biblioteca: Quero jogar, Jogando, Zerado, Abandonado.
+- Status da biblioteca: Quero jogar, Jogando, Pausado, Zerado, Abandonado. "Rejogando" é a
+  contagem de vezes que zerou (e novas datas), não um status.
+- Horas jogadas são opcionais, com origem (manual, Steam) e marca de estimativa.
 - Seguir é de mão única, sem aprovação.
-- Fórum por jogo: leitura aberta; publicar exige o jogo na biblioteca como Jogando, Zerado
-  ou Abandonado.
+- Fórum por jogo, "meio a meio": leitura aberta; Ajuda e dúvidas aberta a qualquer pessoa
+  logada; as outras categorias exigem o jogo na biblioteca. Selo para quem tem o jogo.
 - Feed do Início: faixa de posts de quem a pessoa segue, em destaque.
+- Atividade de amigos mostra qualquer atividade pública (adicionou jogo, mudou status,
+  avaliou, seguiu alguém; depois, posts). É um histórico de eventos (tabela `Activity`),
+  separado do estado atual da biblioteca (`LibraryEntry`).
+- O banner "Em alta" deixa de ser um jogo só: vira um carrossel com vários banners.
