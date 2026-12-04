@@ -110,3 +110,62 @@ body {
   color: var(--texto);
   font-family: var(--font-sans);
 }
+
+/*
+  TRANSIÇÕES (View Transitions do navegador, via <ViewTransition> do React).
+  Só opacidade e deslocamento, que são baratos: nada de biblioteca de animação.
+  Classes usadas: pagina-sai / pagina-entra (TransicaoPagina) e
+  bloco-sai / bloco-entra (esqueleto -> conteúdo no Início).
+*/
+
+/* Durante a animação, cliques passam para a página de verdade */
+::view-transition {
+  pointer-events: none;
+}
+
+/* O resto da tela (topo e menu) troca na hora; só o conteúdo da página anima */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.pagina-sai) {
+  animation: 120ms ease-in both desaparecer;
+}
+::view-transition-new(.pagina-entra) {
+  animation: 220ms ease-out 100ms both aparecer-subindo;
+}
+
+::view-transition-old(.bloco-sai) {
+  animation: 120ms ease-out both desaparecer;
+}
+::view-transition-new(.bloco-entra) {
+  animation: 260ms ease-out both aparecer-subindo;
+}
+
+@keyframes desaparecer {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes aparecer-subindo {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Quem pediu "reduzir movimento" no sistema não vê animação nenhuma */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

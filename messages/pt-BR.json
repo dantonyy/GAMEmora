@@ -18,6 +18,12 @@
   "Idioma": {
     "rotulo": "Idioma"
   },
+  "Preferencias": {
+    "abrir": "Abrir aparência e idioma",
+    "titulo": "Aparência e idioma",
+    "tema": "Tema",
+    "idioma": "Idioma"
+  },
   "Metadata": {
     "titulo": "Memory Card",
     "descricao": "Rede social para quem ama jogos"
@@ -109,6 +115,14 @@
     "salvo": "Alterações salvas.",
     "precisaEntrar": "Entre na sua conta para editar o perfil.",
     "entrar": "Entrar",
-    "erroGenerico": "Não foi possível salvar. Tente de novo."
+    "erroGenerico": "Não foi possível salvar. Tente de novo.",
+    "aparencia": "Aparência",
+    "tema": "Tema",
+    "temaPixel": "Pixel Art",
+    "temaPixelDescricao": "Visual padrão do Memory Card: cantos arredondados com detalhes em pixel art.",
+    "emUso": "Em uso",
+    "maisTemas": "Novos temas chegam em breve.",
+    "cor": "Cor",
+    "idioma": "Idioma"
   }
 }

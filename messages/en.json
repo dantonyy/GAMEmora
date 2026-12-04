@@ -18,6 +18,12 @@
   "Idioma": {
     "rotulo": "Language"
   },
+  "Preferencias": {
+    "abrir": "Open appearance and language",
+    "titulo": "Appearance and language",
+    "tema": "Theme",
+    "idioma": "Language"
+  },
   "Metadata": {
     "titulo": "Memory Card",
     "descricao": "A social network for people who love games"
@@ -109,6 +115,14 @@
     "salvo": "Changes saved.",
     "precisaEntrar": "Sign in to edit your profile.",
     "entrar": "Sign in",
-    "erroGenerico": "Could not save. Please try again."
+    "erroGenerico": "Could not save. Please try again.",
+    "aparencia": "Appearance",
+    "tema": "Theme",
+    "temaPixel": "Pixel Art",
+    "temaPixelDescricao": "Memory Card's default look: rounded corners with pixel art details.",
+    "emUso": "In use",
+    "maisTemas": "New themes are coming soon.",
+    "cor": "Color",
+    "idioma": "Language"
   }
 }

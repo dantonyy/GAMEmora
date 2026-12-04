@@ -3,8 +3,6 @@ import { CampoBusca } from "./CampoBusca";
 import { IconePixel } from "./IconePixel";
 import { MenuUsuario } from "./MenuUsuario";
 import { Saudacao } from "./Saudacao";
-import { SeletorIdioma } from "./SeletorIdioma";
-import { ToggleTema } from "./ToggleTema";
 
 export async function Cabecalho() {
   const t = await getTranslations("Topo");
@@ -24,10 +22,9 @@ export async function Cabecalho() {
         </span>
       </div>
 
-      {/* Controles: no celular ficam na primeira linha; no desktop, à direita */}
+      {/* Controles: no celular ficam na primeira linha; no desktop, à direita.
+          Idioma e tema ficam em Configurações > Aparência. */}
       <div className="order-2 ml-auto flex items-center gap-2 md:order-3">
-        <SeletorIdioma />
-        <ToggleTema />
         <button
           type="button"
           aria-label={t("notificacoes")}
