@@ -2,6 +2,8 @@
 
 import { useRouter } from "@/i18n/navigation";
 
+type Opcao = { valor: string; rotulo: string };
+
 type Props = {
   // Nome do parâmetro na URL (ex.: "genero")
   nome: string;
@@ -10,7 +12,10 @@ type Props = {
   rotulo: string;
   // Texto da primeira opção, a que tira o filtro (ex.: "Todos os gêneros")
   todos: string;
-  opcoes: { valor: string; rotulo: string }[];
+  // Lista simples de opções...
+  opcoes?: Opcao[];
+  // ...ou opções separadas em grupos com título (<optgroup>)
+  grupos?: { rotulo: string; opcoes: Opcao[] }[];
   rota: string;
   // Parâmetros que continuam na URL ao trocar o filtro (busca, ordem...)
   mantidos?: Record<string, string | undefined>;
@@ -22,6 +27,7 @@ export function SeletorFiltro({
   rotulo,
   todos,
   opcoes,
+  grupos,
   rota,
   mantidos,
 }: Props) {
@@ -48,10 +54,21 @@ export function SeletorFiltro({
         className="h-10 max-w-52 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
       >
         <option value="">{todos}</option>
-        {opcoes.map((opcao) => (
+
+        {opcoes?.map((opcao) => (
           <option key={opcao.valor} value={opcao.valor}>
             {opcao.rotulo}
           </option>
+        ))}
+
+        {grupos?.map((grupo) => (
+          <optgroup key={grupo.rotulo} label={grupo.rotulo}>
+            {grupo.opcoes.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </label>

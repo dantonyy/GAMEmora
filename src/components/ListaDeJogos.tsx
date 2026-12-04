@@ -4,13 +4,17 @@ import {
   AVALIACOES_MINIMAS,
   buscarCatalogo,
   GENEROS,
+  GRUPOS_DE_PLATAFORMAS,
   lerBusca,
   lerGenero,
   lerOrdem,
   lerPagina,
+  lerPlataforma,
   ORDEM_PADRAO,
   ORDENS,
+  PLATAFORMAS,
   type ChaveDeGenero,
+  type ChaveDePlataforma,
   type Ordem,
 } from "@/lib/catalogo";
 import { BuscaDoCatalogo } from "./BuscaDoCatalogo";
@@ -21,16 +25,18 @@ import { SeletorOrdem } from "./SeletorOrdem";
 const classeBotao =
   "flex h-10 items-center rounded-full px-5 text-sm font-semibold";
 
-// Monta o endereço mantendo busca, ordem, gênero e página escolhidos
+// Monta o endereço mantendo busca, ordem, filtros e página escolhidos
 function montarUrl(filtros: {
   busca: string;
   ordem: Ordem;
   genero?: ChaveDeGenero;
+  plataforma?: ChaveDePlataforma;
   pagina: number;
 }) {
   const parametros = new URLSearchParams();
   if (filtros.busca) parametros.set("q", filtros.busca);
   if (filtros.genero) parametros.set("genero", filtros.genero);
+  if (filtros.plataforma) parametros.set("plataforma", filtros.plataforma);
   if (filtros.ordem !== ORDEM_PADRAO) parametros.set("ordem", filtros.ordem);
   if (filtros.pagina > 1) parametros.set("pagina", String(filtros.pagina));
 
@@ -46,6 +52,7 @@ export async function ListaDeJogos({
     pagina?: string;
     ordem?: string;
     genero?: string;
+    plataforma?: string;
   }>;
 }) {
   const t = await getTranslations("Catalogo");
@@ -56,14 +63,17 @@ export async function ListaDeJogos({
     pagina: paginaDaUrl,
     ordem: ordemDaUrl,
     genero: generoDaUrl,
+    plataforma: plataformaDaUrl,
   } = await searchParams;
   const busca = lerBusca(q);
   const ordem = lerOrdem(ordemDaUrl);
   const genero = lerGenero(generoDaUrl);
+  const plataforma = lerPlataforma(plataformaDaUrl);
   const { jogos, total, pagina, totalPaginas } = await buscarCatalogo({
     busca,
     ordem,
     genero,
+    plataforma,
     pagina: lerPagina(paginaDaUrl),
   });
 
@@ -78,7 +88,16 @@ export async function ListaDeJogos({
     rotulo: t(`generos.${item.chave}`),
   })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, idioma));
 
-  const temFiltro = Boolean(busca || genero);
+  // Plataformas separadas por grupo, na ordem em que estão no código
+  const gruposDePlataforma = GRUPOS_DE_PLATAFORMAS.map((grupo) => ({
+    rotulo: t(`grupos.${grupo}`),
+    opcoes: PLATAFORMAS.filter((item) => item.grupo === grupo).map((item) => ({
+      valor: item.chave,
+      rotulo: t(`plataformas.${item.chave}`),
+    })),
+  }));
+
+  const temFiltro = Boolean(busca || genero || plataforma);
   // Parâmetros que a busca e os seletores precisam manter ao mudar
   const ordemNaUrl = ordem !== ORDEM_PADRAO ? ordem : undefined;
 
@@ -88,7 +107,7 @@ export async function ListaDeJogos({
       <BuscaDoCatalogo
         key={busca}
         busca={busca}
-        mantidos={{ genero, ordem: ordemNaUrl }}
+        mantidos={{ genero, plataforma, ordem: ordemNaUrl }}
       />
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -111,13 +130,22 @@ export async function ListaDeJogos({
             todos={t("todosGeneros")}
             opcoes={opcoesDeGenero}
             rota="/jogos"
-            mantidos={{ q: busca || undefined, ordem: ordemNaUrl }}
+            mantidos={{ q: busca || undefined, plataforma, ordem: ordemNaUrl }}
+          />
+          <SeletorFiltro
+            nome="plataforma"
+            atual={plataforma}
+            rotulo={t("plataforma")}
+            todos={t("todasPlataformas")}
+            grupos={gruposDePlataforma}
+            rota="/jogos"
+            mantidos={{ q: busca || undefined, genero, ordem: ordemNaUrl }}
           />
           <SeletorOrdem
             atual={ordem}
             padrao={ORDEM_PADRAO}
             rota="/jogos"
-            mantidos={{ q: busca || undefined, genero }}
+            mantidos={{ q: busca || undefined, genero, plataforma }}
             rotulo={t("ordenar")}
             opcoes={opcoesDeOrdem}
           />
@@ -127,7 +155,7 @@ export async function ListaDeJogos({
       {jogos.length === 0 ? (
         <div className="rounded-cartao bg-cartao p-5 shadow-suave">
           <p className="text-sm text-texto-suave">
-            {busca && !genero
+            {busca && !genero && !plataforma
               ? t("vazioBusca", { busca })
               : temFiltro
                 ? t("vazioFiltro")
@@ -159,7 +187,13 @@ export async function ListaDeJogos({
         >
           {pagina > 1 ? (
             <Link
-              href={montarUrl({ busca, ordem, genero, pagina: pagina - 1 })}
+              href={montarUrl({
+                busca,
+                ordem,
+                genero,
+                plataforma,
+                pagina: pagina - 1,
+              })}
               className={`${classeBotao} bg-cartao text-texto shadow-suave`}
             >
               {t("anterior")}
@@ -178,7 +212,13 @@ export async function ListaDeJogos({
 
           {pagina < totalPaginas ? (
             <Link
-              href={montarUrl({ busca, ordem, genero, pagina: pagina + 1 })}
+              href={montarUrl({
+                busca,
+                ordem,
+                genero,
+                plataforma,
+                pagina: pagina + 1,
+              })}
               className={`${classeBotao} bg-primaria text-sobre-primaria`}
             >
               {t("proxima")}

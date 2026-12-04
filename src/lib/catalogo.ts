@@ -55,6 +55,75 @@ export function lerGenero(valor?: string): ChaveDeGenero | undefined {
   return GENEROS.find((genero) => genero.chave === valor)?.chave;
 }
 
+// Grupos do menu de plataformas, na ordem em que aparecem
+export const GRUPOS_DE_PLATAFORMAS = [
+  "pc",
+  "playstation",
+  "xbox",
+  "nintendo",
+  "celular",
+  "sega",
+  "vr",
+  "retro",
+] as const;
+export type GrupoDePlataforma = (typeof GRUPOS_DE_PLATAFORMAS)[number];
+
+// As plataformas principais (das 168 do banco). "id" é o do IGDB.
+// Dentro de cada grupo: da mais nova para a mais antiga.
+export const PLATAFORMAS = [
+  { chave: "pc", id: 6, grupo: "pc" },
+  { chave: "mac", id: 14, grupo: "pc" },
+  { chave: "linux", id: 3, grupo: "pc" },
+  { chave: "web", id: 82, grupo: "pc" },
+
+  { chave: "ps5", id: 167, grupo: "playstation" },
+  { chave: "ps4", id: 48, grupo: "playstation" },
+  { chave: "ps3", id: 9, grupo: "playstation" },
+  { chave: "ps2", id: 8, grupo: "playstation" },
+  { chave: "ps1", id: 7, grupo: "playstation" },
+  { chave: "vita", id: 46, grupo: "playstation" },
+  { chave: "psp", id: 38, grupo: "playstation" },
+
+  { chave: "xboxseries", id: 169, grupo: "xbox" },
+  { chave: "xboxone", id: 49, grupo: "xbox" },
+  { chave: "xbox360", id: 12, grupo: "xbox" },
+  { chave: "xbox", id: 11, grupo: "xbox" },
+
+  { chave: "switch2", id: 508, grupo: "nintendo" },
+  { chave: "switch", id: 130, grupo: "nintendo" },
+  { chave: "wiiu", id: 41, grupo: "nintendo" },
+  { chave: "wii", id: 5, grupo: "nintendo" },
+  { chave: "n3ds", id: 37, grupo: "nintendo" },
+  { chave: "ds", id: 20, grupo: "nintendo" },
+  { chave: "gamecube", id: 21, grupo: "nintendo" },
+  { chave: "n64", id: 4, grupo: "nintendo" },
+  { chave: "snes", id: 19, grupo: "nintendo" },
+  { chave: "nes", id: 18, grupo: "nintendo" },
+  { chave: "gba", id: 24, grupo: "nintendo" },
+
+  { chave: "ios", id: 39, grupo: "celular" },
+  { chave: "android", id: 34, grupo: "celular" },
+
+  { chave: "dreamcast", id: 23, grupo: "sega" },
+  { chave: "saturn", id: 32, grupo: "sega" },
+  { chave: "megadrive", id: 29, grupo: "sega" },
+
+  { chave: "quest2", id: 386, grupo: "vr" },
+  { chave: "psvr", id: 165, grupo: "vr" },
+  { chave: "steamvr", id: 163, grupo: "vr" },
+
+  { chave: "arcade", id: 52, grupo: "retro" },
+  { chave: "dos", id: 13, grupo: "retro" },
+  { chave: "amiga", id: 16, grupo: "retro" },
+  { chave: "c64", id: 15, grupo: "retro" },
+] as const;
+export type ChaveDePlataforma = (typeof PLATAFORMAS)[number]["chave"];
+
+// Plataforma vinda da URL: o que não existe na lista é ignorado
+export function lerPlataforma(valor?: string): ChaveDePlataforma | undefined {
+  return PLATAFORMAS.find((plataforma) => plataforma.chave === valor)?.chave;
+}
+
 const ORDENACAO = {
   populares: { totalRatingCount: { sort: "desc", nulls: "last" } },
   nota: { totalRating: { sort: "desc", nulls: "last" } },
@@ -79,6 +148,7 @@ type Filtros = {
   busca: string;
   ordem: Ordem;
   genero?: ChaveDeGenero;
+  plataforma?: ChaveDePlataforma;
   pagina: number;
 };
 
@@ -87,9 +157,13 @@ export async function buscarCatalogo({
   busca,
   ordem,
   genero,
+  plataforma,
   pagina: paginaPedida,
 }: Filtros) {
   const idDoGenero = GENEROS.find((item) => item.chave === genero)?.id;
+  const idDaPlataforma = PLATAFORMAS.find(
+    (item) => item.chave === plataforma,
+  )?.id;
 
   // Cada ordem pode pedir um filtro junto (nota exige avaliações; recentes, já lançados)
   const filtroDaOrdem =
@@ -104,8 +178,9 @@ export async function buscarCatalogo({
     ...(busca
       ? { title: { contains: busca, mode: "insensitive" as const } }
       : {}),
-    // "some": jogos que têm esse gênero entre os seus
+    // "some": jogos que têm esse gênero (ou plataforma) entre os seus
     ...(idDoGenero ? { genres: { some: { id: idDoGenero } } } : {}),
+    ...(idDaPlataforma ? { platforms: { some: { id: idDaPlataforma } } } : {}),
     ...filtroDaOrdem,
   };
 
