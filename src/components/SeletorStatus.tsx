@@ -10,6 +10,7 @@ const STATUS: StatusBiblioteca[] = [
   "PAUSED",
   "COMPLETED",
   "DROPPED",
+  "SHELVED",
 ];
 
 export function SeletorStatus({

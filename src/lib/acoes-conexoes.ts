@@ -1,5 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import {
+  importarBibliotecaSteam,
+  type ResultadoImportacao,
+} from "./importar-steam";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
 
@@ -39,4 +44,16 @@ export async function desvincularDiscord(): Promise<ResultadoDesvincular> {
     where: { userId, providerId: "discord" },
   });
   return { ok: true };
+}
+
+export async function importarSteam(): Promise<ResultadoImportacao> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "sem-steam" };
+
+  const resultado = await importarBibliotecaSteam(sessao.user.id);
+
+  // A importação mexe na Biblioteca e nas horas do Início
+  if (resultado.ok) revalidatePath("/", "layout");
+
+  return resultado;
 }

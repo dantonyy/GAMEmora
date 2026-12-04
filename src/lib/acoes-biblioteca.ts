@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
 
@@ -10,6 +11,7 @@ const STATUS_VALIDOS = [
   "PAUSED",
   "COMPLETED",
   "DROPPED",
+  "SHELVED",
 ] as const;
 
 export type StatusBiblioteca = (typeof STATUS_VALIDOS)[number];
@@ -82,6 +84,9 @@ export async function definirStatus(
       },
     });
   });
+
+  // Descarta as cópias guardadas no navegador (Biblioteca, Início...) para mostrarem o novo status
+  revalidatePath("/", "layout");
 
   return { ok: true, status: novo };
 }

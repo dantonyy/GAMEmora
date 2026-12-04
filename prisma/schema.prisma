@@ -100,6 +100,8 @@ enum LibraryStatus {
   PAUSED
   COMPLETED
   DROPPED
+  // Tenho o jogo mas ainda não classifiquei (é o status padrão do que vem de importações)
+  SHELVED
 }
 
 // De onde veio o número de horas jogadas (horas de origens diferentes nunca se somam)

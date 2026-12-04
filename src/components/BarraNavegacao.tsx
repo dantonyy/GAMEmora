@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { IconePixel, type NomeIcone } from "./IconePixel";
@@ -13,13 +13,54 @@ const itens: { href: string; chave: string; icone: NomeIcone }[] = [
   { href: "/perfil", chave: "perfil", icone: "perfil" },
 ];
 
+// A última seção visitada fica guardada na aba, para a página de um jogo
+// marcar no menu a seção de onde a pessoa veio.
+const CHAVE_DA_SECAO = "secao-do-menu";
+const EVENTO_DA_SECAO = "secao-do-menu-mudou";
+
+function assinar(aoMudar: () => void) {
+  window.addEventListener(EVENTO_DA_SECAO, aoMudar);
+  return () => window.removeEventListener(EVENTO_DA_SECAO, aoMudar);
+}
+
+function lerSecao(): string | null {
+  try {
+    return sessionStorage.getItem(CHAVE_DA_SECAO);
+  } catch {
+    return null;
+  }
+}
+
+function guardarSecao(href: string) {
+  try {
+    if (sessionStorage.getItem(CHAVE_DA_SECAO) === href) return;
+    sessionStorage.setItem(CHAVE_DA_SECAO, href);
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event(EVENTO_DA_SECAO));
+}
+
 export function BarraNavegacao() {
   const t = useTranslations("Navegacao");
   const caminho = usePathname();
 
-  const indiceAtivo = itens.findIndex((item) =>
+  // No servidor não há memória da aba: o primeiro desenho usa null
+  const lembrada = useSyncExternalStore(assinar, lerSecao, () => null);
+
+  const ehPaginaDeJogo = caminho.startsWith("/jogos/");
+  const hrefDaRota = itens.find((item) =>
     item.href === "/" ? caminho === "/" : caminho.startsWith(item.href),
-  );
+  )?.href;
+
+  // Em qualquer seção "de verdade" (menos a página de um jogo), guarda qual é
+  useEffect(() => {
+    if (!ehPaginaDeJogo && hrefDaRota) guardarSecao(hrefDaRota);
+  }, [ehPaginaDeJogo, hrefDaRota]);
+
+  // Na página de um jogo, vale a seção de onde a pessoa veio (ou Jogos, se não houver)
+  const hrefAtivo = ehPaginaDeJogo ? (lembrada ?? "/jogos") : hrefDaRota;
+  const indiceAtivo = itens.findIndex((item) => item.href === hrefAtivo);
 
   const estilo = {
     "--indice": indiceAtivo,

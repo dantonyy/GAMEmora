@@ -1,8 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { BotaoDesvincular } from "./BotaoDesvincular";
+import { BotaoImportarSteam } from "./BotaoImportarSteam";
 import { BotaoVincularDiscord } from "./BotaoVincularDiscord";
 
 // Resultado da volta da Steam (vem na URL) e a chave da mensagem de cada um
@@ -18,6 +19,7 @@ export async function Conexoes({
   searchParams: Promise<{ steam?: string; error?: string }>;
 }) {
   const t = await getTranslations("Conexoes");
+  const format = await getFormatter();
   const sessao = await obterSessao();
 
   if (!sessao) {
@@ -44,7 +46,12 @@ export async function Conexoes({
   const [conta, discord] = await Promise.all([
     prisma.externalAccount.findUnique({
       where: { userId_provider: { userId, provider: "STEAM" } },
-      select: { displayName: true, avatarUrl: true, externalId: true },
+      select: {
+        displayName: true,
+        avatarUrl: true,
+        externalId: true,
+        lastSyncedAt: true,
+      },
     }),
     // O Discord é gerenciado pelo Better Auth (tabela account)
     prisma.account.findFirst({
@@ -141,6 +148,22 @@ export async function Conexoes({
             </a>
           )}
         </div>
+
+        {conta && (
+          <div className="flex flex-col gap-2 rounded-xl bg-cartao-2 p-3">
+            <BotaoImportarSteam />
+            <p className="text-xs text-texto-suave">
+              {conta.lastSyncedAt
+                ? t("ultimaImportacao", {
+                    data: format.dateTime(conta.lastSyncedAt, {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    }),
+                  })
+                : t("nuncaImportou")}
+            </p>
+          </div>
+        )}
 
         {conta && <BotaoDesvincular provedor="steam" />}
       </section>

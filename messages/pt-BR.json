@@ -72,7 +72,8 @@
         "PAUSED": "<n>{nome}</n> pausou <j>{jogo}</j>",
         "COMPLETED": "<n>{nome}</n> zerou <j>{jogo}</j>",
         "DROPPED": "<n>{nome}</n> abandonou <j>{jogo}</j>",
-        "WANT_TO_PLAY": "<n>{nome}</n> quer jogar <j>{jogo}</j>"
+        "WANT_TO_PLAY": "<n>{nome}</n> quer jogar <j>{jogo}</j>",
+        "SHELVED": "<n>{nome}</n> colocou <j>{jogo}</j> na estante"
       },
       "atualizou": "<n>{nome}</n> atualizou <j>{jogo}</j>",
       "avaliou": "<n>{nome}</n> avaliou <j>{jogo}</j>",
@@ -108,7 +109,8 @@
       "PLAYING": "Jogando",
       "PAUSED": "Pausado",
       "COMPLETED": "Zerado",
-      "DROPPED": "Abandonado"
+      "DROPPED": "Abandonado",
+      "SHELVED": "Na estante"
     }
   },
   "CriarConta": {
@@ -167,6 +169,15 @@
     "vincular": "Vincular conta Steam",
     "trocar": "Trocar conta",
     "verPerfil": "Ver perfil na Steam",
+    "importar": "Importar biblioteca",
+    "importando": "Importando...",
+    "ultimaImportacao": "Última importação: {data}",
+    "nuncaImportou": "Você ainda não importou a sua biblioteca.",
+    "importacaoOk": "Importação concluída: {importados} jogos novos e {atualizados} com horas atualizadas.",
+    "importacaoSemCatalogo": "{count, plural, one {# jogo da sua Steam ainda não está no catálogo do Memory Card.} other {# jogos da sua Steam ainda não estão no catálogo do Memory Card.}}",
+    "importacaoPrivada": "Não encontramos jogos. Confira se os Detalhes do jogo estão públicos na privacidade da sua Steam.",
+    "importacaoFalha": "Não foi possível importar agora. Tente de novo em instantes.",
+    "importacaoSemSteam": "Vincule a sua conta Steam antes de importar.",
     "discordDescricao": "Use o Discord para entrar e mostre-o no seu perfil.",
     "discordVinculadaDescricao": "Você pode usar o Discord para entrar.",
     "vincularDiscord": "Vincular conta Discord",
@@ -182,6 +193,27 @@
       "ok": "Conta Steam vinculada.",
       "erro": "Não foi possível confirmar a sua conta Steam. Tente de novo.",
       "emUso": "Esta conta Steam já está vinculada a outra pessoa."
+    }
+  },
+  "Biblioteca": {
+    "titulo": "Biblioteca",
+    "filtrar": "Filtrar por status",
+    "todos": "Todos",
+    "horas": "{horas, number} h",
+    "entrarParaVer": "Entre para ver a sua biblioteca.",
+    "entrar": "Entrar",
+    "vazio": "Você ainda não tem jogos na biblioteca. Importe da Steam ou adicione pela página de um jogo.",
+    "vazioFiltro": "Nenhum jogo com esse status.",
+    "importarSteam": "Importar da Steam",
+    "ordenar": "Ordenar por",
+    "ordem": {
+      "horasDesc": "Mais jogados",
+      "horasAsc": "Menos jogados",
+      "az": "Nome (A–Z)",
+      "za": "Nome (Z–A)",
+      "recentes": "Atualizados recentemente",
+      "lancamento": "Lançamento (mais novos)",
+      "nota": "Melhor nota (IGDB)"
     }
   }
 }

@@ -72,7 +72,8 @@
         "PAUSED": "<n>{nome}</n> paused <j>{jogo}</j>",
         "COMPLETED": "<n>{nome}</n> finished <j>{jogo}</j>",
         "DROPPED": "<n>{nome}</n> dropped <j>{jogo}</j>",
-        "WANT_TO_PLAY": "<n>{nome}</n> wants to play <j>{jogo}</j>"
+        "WANT_TO_PLAY": "<n>{nome}</n> wants to play <j>{jogo}</j>",
+        "SHELVED": "<n>{nome}</n> put <j>{jogo}</j> on the shelf"
       },
       "atualizou": "<n>{nome}</n> updated <j>{jogo}</j>",
       "avaliou": "<n>{nome}</n> rated <j>{jogo}</j>",
@@ -108,7 +109,8 @@
       "PLAYING": "Playing",
       "PAUSED": "Paused",
       "COMPLETED": "Completed",
-      "DROPPED": "Dropped"
+      "DROPPED": "Dropped",
+      "SHELVED": "On the shelf"
     }
   },
   "CriarConta": {
@@ -167,6 +169,15 @@
     "vincular": "Link Steam account",
     "trocar": "Switch account",
     "verPerfil": "View profile on Steam",
+    "importar": "Import library",
+    "importando": "Importing...",
+    "ultimaImportacao": "Last import: {data}",
+    "nuncaImportou": "You haven't imported your library yet.",
+    "importacaoOk": "Import finished: {importados} new games and {atualizados} with updated hours.",
+    "importacaoSemCatalogo": "{count, plural, one {# game from your Steam isn't in the Memory Card catalog yet.} other {# games from your Steam aren't in the Memory Card catalog yet.}}",
+    "importacaoPrivada": "We didn't find any games. Check that Game details are public in your Steam privacy settings.",
+    "importacaoFalha": "Could not import right now. Please try again in a moment.",
+    "importacaoSemSteam": "Link your Steam account before importing.",
     "discordDescricao": "Use Discord to sign in and show it on your profile.",
     "discordVinculadaDescricao": "You can use Discord to sign in.",
     "vincularDiscord": "Link Discord account",
@@ -182,6 +193,27 @@
       "ok": "Steam account linked.",
       "erro": "We couldn't confirm your Steam account. Please try again.",
       "emUso": "This Steam account is already linked to someone else."
+    }
+  },
+  "Biblioteca": {
+    "titulo": "Library",
+    "filtrar": "Filter by status",
+    "todos": "All",
+    "horas": "{horas, number} h",
+    "entrarParaVer": "Sign in to see your library.",
+    "entrar": "Sign in",
+    "vazio": "You don't have any games in your library yet. Import from Steam or add one from a game's page.",
+    "vazioFiltro": "No games with this status.",
+    "importarSteam": "Import from Steam",
+    "ordenar": "Sort by",
+    "ordem": {
+      "horasDesc": "Most played",
+      "horasAsc": "Least played",
+      "az": "Name (A–Z)",
+      "za": "Name (Z–A)",
+      "recentes": "Recently updated",
+      "lancamento": "Release date (newest)",
+      "nota": "Best rated (IGDB)"
     }
   }
 }
