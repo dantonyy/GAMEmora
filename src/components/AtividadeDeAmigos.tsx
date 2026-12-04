@@ -116,7 +116,7 @@ export async function AtividadeDeAmigos() {
 
                 {item.type === "RATED" && item.rating != null && (
                   <div className="shrink-0">
-                    <ChipNota nota={item.rating} />
+                    <ChipNota nota={item.rating} estrelas />
                   </div>
                 )}
               </li>
