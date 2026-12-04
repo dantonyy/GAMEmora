@@ -23,6 +23,14 @@ type JogoEncontrado = {
   ano: number | null;
 };
 
+type PessoaEncontrada = {
+  id: string;
+  name: string;
+  username: string;
+  arroba: string;
+  image: string | null;
+};
+
 // Sem acento e em minúsculas: "Início" e "inicio" passam a ser iguais
 function normalizar(texto: string) {
   return texto
@@ -59,6 +67,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
   const [resultado, setResultado] = useState<{
     consulta: string;
     jogos: JogoEncontrado[];
+    pessoas: PessoaEncontrada[];
   } | null>(null);
 
   const consulta = texto.trim();
@@ -76,11 +85,18 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
           { signal: controle.signal },
         );
         if (!resposta.ok) throw new Error("A busca falhou");
-        const dados = (await resposta.json()) as { jogos: JogoEncontrado[] };
-        setResultado({ consulta, jogos: dados.jogos });
+        const dados = (await resposta.json()) as {
+          jogos: JogoEncontrado[];
+          pessoas: PessoaEncontrada[];
+        };
+        setResultado({
+          consulta,
+          jogos: dados.jogos,
+          pessoas: dados.pessoas,
+        });
       } catch {
         if (controle.signal.aborted) return;
-        setResultado({ consulta, jogos: [] });
+        setResultado({ consulta, jogos: [], pessoas: [] });
       }
     }, 250);
 
@@ -90,8 +106,10 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
     };
   }, [consulta, buscaValida]);
 
-  const jogos =
-    buscaValida && resultado?.consulta === consulta ? resultado.jogos : [];
+  const resultadoAtual =
+    buscaValida && resultado?.consulta === consulta ? resultado : null;
+  const jogos = resultadoAtual?.jogos ?? [];
+  const pessoas = resultadoAtual?.pessoas ?? [];
   const buscando = buscaValida && resultado?.consulta !== consulta;
 
   const consultaNormalizada = normalizar(consulta);
@@ -104,6 +122,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
   // Tudo o que dá para escolher com as setas, na ordem em que aparece
   const enderecos = [
     ...jogos.map((jogo) => `/jogos/${jogo.slug}`),
+    ...pessoas.map((pessoa) => `/u/${pessoa.username}`),
     ...paginas.map((pagina) => pagina.href),
     enderecoDaListaCompleta,
   ];
@@ -255,13 +274,62 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
             )}
           </div>
 
+          {pessoas.length > 0 && (
+            <div role="group" aria-label={tBusca("pessoas")}>
+              <p aria-hidden="true" className={titulo}>
+                {tBusca("pessoas")}
+              </p>
+              {pessoas.map((pessoa, posicao) => {
+                const indice = jogos.length + posicao;
+                return (
+                  <Link
+                    key={pessoa.id}
+                    id={`${idBase}-${indice}`}
+                    role="option"
+                    aria-selected={indice === ativoValido}
+                    href={`/u/${pessoa.username}`}
+                    onClick={() => {
+                      fechar();
+                      setTexto("");
+                    }}
+                    className={classeDoItem(indice)}
+                  >
+                    {pessoa.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={pessoa.image}
+                        alt=""
+                        className="h-9 w-9 shrink-0 rounded-xl object-cover"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primaria font-display text-lg font-bold text-sobre-primaria"
+                      >
+                        {pessoa.name.trim().charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-texto">
+                        {pessoa.name}
+                      </span>
+                      <span className="block truncate text-xs text-texto-suave">
+                        @{pessoa.arroba}
+                      </span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+
           {paginas.length > 0 && (
             <div role="group" aria-label={tBusca("paginas")}>
               <p aria-hidden="true" className={titulo}>
                 {tBusca("paginas")}
               </p>
               {paginas.map((pagina, posicao) => {
-                const indice = jogos.length + posicao;
+                const indice = jogos.length + pessoas.length + posicao;
                 return (
                   <Link
                     key={`${pagina.href}-${pagina.rotulo}`}
