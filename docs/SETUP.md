@@ -1,187 +1,178 @@
-# Configuração do ambiente (Memory Card)
+# Como reproduzir o ambiente em outro computador
 
-Roteiro para preparar um computador novo (Windows). Última revisão: 2026-11-28.
+Última revisão: 2026-12-04.
 
-## 1. Programas
+Guia para montar o Memory Card do zero em um PC com Windows (PowerShell).
+Os **dados do banco não são sincronizados** pelo Git: cada computador tem o seu banco, e a
+estrutura vem das migrations.
 
-Instale, nesta ordem:
+> **Segredos nunca vão para o Git nem para o chat:** o arquivo `.env` (senhas, Twitch,
+> Discord, Steam, `BETTER_AUTH_SECRET`) fica só na sua máquina. Para levar de um PC ao
+> outro, use o gerenciador de senhas.
 
-1. **Git**: https://git-scm.com/download/win (opções padrão)
-2. **VS Code**: https://code.visualstudio.com
-3. **fnm** (gerenciador do Node), no PowerShell:
-   ```powershell
-   winget install Schniz.fnm
-   ```
-   Feche e reabra o PowerShell.
-4. **PostgreSQL 19**: https://www.postgresql.org/download/windows/
-   - Instalador da EDB, mesma versão major (19).
-   - Guarde a senha do usuário `postgres`.
-   - Pode cancelar o Stack Builder no final.
+## 1. Programas necessários
 
-## 2. Configurar o Git
+- **Git**
+- **fnm** (gerenciador do Node) e **Node 26**
+- **pnpm**
+- **PostgreSQL 19** (guarde a senha do usuário `postgres`)
+- **VS Code** (o comando `code` precisa funcionar no terminal)
 
-```powershell
-git config --global user.name "SEU NOME"
-git config --global user.email "SEU EMAIL"
-git config --global init.defaultBranch main
-```
-
-## 3. Node.js e pnpm
-
-Ativar o fnm no PowerShell (uma vez):
+Conferir:
 
 ```powershell
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-New-Item -Path $PROFILE -ItemType File -Force
-Add-Content $PROFILE 'fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression'
+git --version
+node --version
+pnpm --version
+psql --version
 ```
 
-Feche e reabra o PowerShell, e então:
+Se o `node` não for o 26, rode `fnm use 26` (ou `fnm install 26` na primeira vez).
+
+## 2. Clonar o projeto
 
 ```powershell
-fnm install --lts
-fnm default lts-latest
-npm install -g pnpm
-```
-
-Conferir: `node --version` (26.x) e `pnpm --version`.
-
-## 4. Banco de dados
-
-Abrir o console do Postgres:
-
-```powershell
-& "C:\Program Files\PostgreSQL\19\bin\psql.exe" -U postgres -h localhost
-```
-
-Dentro dele (os comandos com `\` não levam `;`):
-
-```sql
-CREATE ROLE memorycard_user WITH LOGIN;
-```
-
-```
-\password memorycard_user
-```
-
-```sql
-CREATE DATABASE memorycard OWNER memorycard_user;
-```
-
-```sql
-ALTER ROLE memorycard_user CREATEDB;
-```
-
-O `CREATEDB` é necessário porque o Prisma cria um banco temporário
-ao gerar migrations.
-
-```
-\q
-```
-
-Use uma senha só com letras e números (símbolos quebram a URL de conexão).
-
-## 5. Projeto
-
-```powershell
-mkdir C:\Users\danto\dev
 cd C:\Users\danto\dev
-git clone https://github.com/dantonyy/Memory-Card memory-card
-cd memory-card
+git clone https://github.com/dantonyy/Memory-Card memorycard
+cd memorycard
 pnpm install
-code .
 ```
 
-Ao abrir o VS Code, aceite instalar as extensões recomendadas
-e confie na pasta ("Trust").
+O repositório é privado: o Git pede o login do GitHub na primeira vez.
 
-## 6. Variáveis de ambiente
+## 3. Criar o banco
+
+No PowerShell (pede a senha do `postgres`):
 
 ```powershell
-Copy-Item .env.example .env
-code .env
+psql -U postgres -c "CREATE DATABASE memorycard;"
 ```
 
-Edite o `.env` e troque `password` pela senha do `memorycard_user`.
-O `.env` nunca vai para o Git.
+Se já existir um banco com esse nome, o comando avisa e não faz mal.
 
-Depois, crie as tabelas e gere o cliente do Prisma:
+## 4. Criar o arquivo `.env`
 
-```powershell
-pnpm exec prisma migrate deploy
-pnpm exec prisma generate --no-hints
-```
+Na raiz do projeto, crie o `.env` com estas variáveis (os valores abaixo são **de
+exemplo**; use os seus):
 
-Preencher também no `.env` as credenciais do IGDB (o mesmo aplicativo do
-Twitch pode ser usado nos dois computadores):
+```env
+DATABASE_URL="postgresql://postgres:SUA_SENHA@localhost:5432/memorycard"
 
-```
+# IGDB (Twitch)
 TWITCH_CLIENT_ID="..."
 TWITCH_CLIENT_SECRET="..."
-```
 
-> Regra de ouro do Prisma 7: o `generate` **não** roda sozinho depois de uma migration.
-> Sempre que o `schema.prisma` mudar (ou após um `git pull` que traga migrations novas),
-> rode `pnpm exec prisma migrate deploy` e depois `pnpm exec prisma generate --no-hints`.
-> Ao criar uma migration nova no seu computador, use `pnpm exec prisma migrate dev --name nome`
-> seguido do `generate`.
-
-### Login (Better Auth e Discord)
-
-Acrescente no `.env`:
-
-```
-BETTER_AUTH_SECRET="..."
+# Login (Better Auth)
+BETTER_AUTH_SECRET="uma-string-longa-e-aleatoria"
 BETTER_AUTH_URL="http://localhost:3000"
+
+# Discord
 DISCORD_CLIENT_ID="..."
 DISCORD_CLIENT_SECRET="..."
+
+# Steam (chave da API; usada pelos scripts e pela importação da biblioteca)
+STEAM_API_KEY="..."
 ```
 
-- `BETTER_AUTH_SECRET`: gere **uma chave nova em cada computador** com
-  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-  e copie direto para o `.env` (nunca para o chat nem para o Git).
-- `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET`: do aplicativo "Memory Card" em
-  https://discord.com/developers/applications (aba OAuth2). O mesmo aplicativo serve nos
-  dois computadores, porque o endereço de retorno é o mesmo
-  (`http://localhost:3000/api/auth/callback/discord`, já cadastrado em Redirects).
-- Os segredos ficam só no `.env`. Copie-os de um computador para o outro por um meio
-  seguro (gerenciador de senhas), nunca pelo repositório.
+- Confirme que o `.env` está no `.gitignore` e **nunca** aparece no `git status`.
+- O arquivo `.env.example` do repositório tem só valores falsos, como modelo.
+- No Discord, o endereço de retorno (redirect) cadastrado precisa bater com o
+  `BETTER_AUTH_URL`.
 
-### Dados dos jogos
+## 5. Preparar o Prisma
 
-O banco criado pelas migrations começa vazio. Importar o catálogo
-(cerca de 28 mil jogos, alguns minutos):
+O projeto usa o Prisma 7 com o arquivo `prisma7.config.ts`, então **todo comando do Prisma
+precisa de `--config prisma7.config.ts`**:
+
+```powershell
+pnpm exec prisma migrate deploy --config prisma7.config.ts
+pnpm exec prisma generate --no-hints --config prisma7.config.ts
+```
+
+- `migrate deploy` cria as tabelas a partir das migrations versionadas.
+- `generate` cria o client em `src/generated/prisma`. **Depois de rodar `generate`,
+  reinicie o `pnpm dev`.**
+- Para criar uma migration nova (só quando você mudar o `schema.prisma`):
+  `pnpm exec prisma migrate dev --name <nome> --config prisma7.config.ts`
+
+## 6. Importar os jogos (IGDB)
+
+O banco começa vazio. A importação completa leva um bom tempo (o IGDB limita as
+chamadas); deixe rodando:
 
 ```powershell
 pnpm exec tsx scripts/igdb-importar-tudo.ts
 ```
 
-Se for interrompido, rodar de novo continua de onde parou.
-Para atualizar depois: `pnpm exec tsx scripts/igdb-atualizar.ts`.
+Depois, preencha o `steamAppId` dos jogos (precisa do `STEAM_API_KEY` no `.env` e **deve
+rodar depois** da importação):
 
-## 7. Rodar
+```powershell
+pnpm exec tsx scripts/igdb-steam-appids.ts
+```
+
+Opcional, para quem tem biblioteca na Steam e quer cobrir jogos que ficaram de fora:
+
+```powershell
+pnpm exec tsx scripts/steam-faltantes.ts
+pnpm exec tsx scripts/steam-importar-faltantes.ts
+```
+
+A atualização incremental diária está documentada em `agendamento-diario.md` (adiada de
+propósito).
+
+## 7. Rodar o app
 
 ```powershell
 pnpm dev
 ```
 
-Abrir http://localhost:3000.
+Abra http://localhost:3000. **O que você deve ver:** a página inicial do Memory Card. Crie
+uma conta (ou entre com o Discord) e confira `/jogos`.
 
-## Rotina diária entre os dois computadores
+## 8. Rotina diária (dois computadores)
 
-Ao começar:
+**Ao começar:**
 
 ```powershell
+cd C:\Users\danto\dev\memorycard
 git pull
 pnpm install
+pnpm exec prisma migrate deploy --config prisma7.config.ts
+pnpm exec prisma generate --no-hints --config prisma7.config.ts
 ```
 
-Ao terminar:
+(`install` e `generate` só são necessários se o `package.json` ou o `schema.prisma`
+mudaram; rodar sempre não faz mal.)
+
+**Ao terminar:**
 
 ```powershell
-git add .
-git commit -m "tipo: descrição"
+git --no-pager status --short
+```
+
+Confira que o `.env` **não** está na lista, adicione os arquivos **pelo nome** (nada de
+`git add .`), faça o commit (Conventional Commits, mensagem curta em português) e o push:
+
+```powershell
+git add <arquivos>
+git commit -m "feat: ..."
 git push
 ```
 
-Nunca deixe o dia terminar com alterações sem commit e push.
+## 9. Problemas comuns
+
+- **Erro de configuração do Prisma ou "datasource" não encontrado:** faltou
+  `--config prisma7.config.ts` no comando.
+- **Tipos do Prisma desatualizados depois de um `pull`:** rode o `generate` e reinicie o
+  `pnpm dev`.
+- **Erro de conexão com o banco:** confira se o serviço do PostgreSQL está rodando e se a
+  `DATABASE_URL` tem a senha e o nome do banco certos.
+- **Login com o Discord falha:** confira as chaves do Discord e o endereço de retorno
+  cadastrado no portal de desenvolvedores.
+- **Importação da Steam não traz horas:** a pessoa precisa deixar os detalhes dos jogos
+  públicos na Steam.
+- **Acentos estranhos ("nÃ£o") no terminal:** é só a exibição do PowerShell 5.1; os arquivos
+  estão certos (UTF-8).
+- **Aviso "CRLF will be replaced by LF":** só o Git avisando sobre o fim de linha; pode
+  ignorar.
