@@ -297,7 +297,31 @@
       "amiga": "Amiga",
       "c64": "Commodore 64",
       "web": "Web browser"
-    }
+    },
+    "ano": "Year",
+    "todosAnos": "All years",
+    "gruposAno": {
+      "decada": "Decade",
+      "ano": "Year"
+    },
+    "decadas": {
+      "2020s": "2020s",
+      "2010s": "2010s",
+      "2000s": "2000s",
+      "1990s": "1990s",
+      "1980s": "1980s"
+    },
+    "nota": "Minimum rating",
+    "todasNotas": "Any rating",
+    "notaOuMais": "{nota} or higher",
+    "duracao": "Length",
+    "qualquerDuracao": "Any length",
+    "duracoes": {
+      "curto": "Short (up to 5 h)",
+      "medio": "Medium (5 to 20 h)",
+      "longo": "Long (over 20 h)"
+    },
+    "duracaoAviso": "Only games with a known time to beat are shown."
   },
   "Biblioteca": {
     "titulo": "Library",

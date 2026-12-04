@@ -297,7 +297,31 @@
       "amiga": "Amiga",
       "c64": "Commodore 64",
       "web": "Navegador (web)"
-    }
+    },
+    "ano": "Ano",
+    "todosAnos": "Todos os anos",
+    "gruposAno": {
+      "decada": "Década",
+      "ano": "Ano"
+    },
+    "decadas": {
+      "2020s": "Anos 2020",
+      "2010s": "Anos 2010",
+      "2000s": "Anos 2000",
+      "1990s": "Anos 1990",
+      "1980s": "Anos 1980"
+    },
+    "nota": "Nota mínima",
+    "todasNotas": "Qualquer nota",
+    "notaOuMais": "{nota} ou mais",
+    "duracao": "Duração",
+    "qualquerDuracao": "Qualquer duração",
+    "duracoes": {
+      "curto": "Curto (até 5 h)",
+      "medio": "Médio (5 a 20 h)",
+      "longo": "Longo (mais de 20 h)"
+    },
+    "duracaoAviso": "Só aparecem jogos com tempo para zerar conhecido."
   },
   "Biblioteca": {
     "titulo": "Biblioteca",

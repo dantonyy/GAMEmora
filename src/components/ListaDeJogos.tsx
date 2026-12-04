@@ -3,19 +3,25 @@ import { Link } from "@/i18n/navigation";
 import {
   AVALIACOES_MINIMAS,
   buscarCatalogo,
+  DECADAS,
+  DURACOES,
   GENEROS,
   GRUPOS_DE_PLATAFORMAS,
+  lerAno,
   lerBusca,
+  lerDuracao,
   lerGenero,
+  lerNotaMinima,
   lerOrdem,
   lerPagina,
   lerPlataforma,
+  listarAnos,
+  montarUrl,
+  NOTAS_MINIMAS,
   ORDEM_PADRAO,
   ORDENS,
   PLATAFORMAS,
-  type ChaveDeGenero,
-  type ChaveDePlataforma,
-  type Ordem,
+  type Filtros,
 } from "@/lib/catalogo";
 import { BuscaDoCatalogo } from "./BuscaDoCatalogo";
 import { CartaoJogo } from "./CartaoJogo";
@@ -24,25 +30,6 @@ import { SeletorOrdem } from "./SeletorOrdem";
 
 const classeBotao =
   "flex h-10 items-center rounded-full px-5 text-sm font-semibold";
-
-// Monta o endereço mantendo busca, ordem, filtros e página escolhidos
-function montarUrl(filtros: {
-  busca: string;
-  ordem: Ordem;
-  genero?: ChaveDeGenero;
-  plataforma?: ChaveDePlataforma;
-  pagina: number;
-}) {
-  const parametros = new URLSearchParams();
-  if (filtros.busca) parametros.set("q", filtros.busca);
-  if (filtros.genero) parametros.set("genero", filtros.genero);
-  if (filtros.plataforma) parametros.set("plataforma", filtros.plataforma);
-  if (filtros.ordem !== ORDEM_PADRAO) parametros.set("ordem", filtros.ordem);
-  if (filtros.pagina > 1) parametros.set("pagina", String(filtros.pagina));
-
-  const texto = parametros.toString();
-  return texto ? `/jogos?${texto}` : "/jogos";
-}
 
 export async function ListaDeJogos({
   searchParams,
@@ -53,29 +40,46 @@ export async function ListaDeJogos({
     ordem?: string;
     genero?: string;
     plataforma?: string;
+    ano?: string;
+    nota?: string;
+    duracao?: string;
   }>;
 }) {
   const t = await getTranslations("Catalogo");
   const idioma = await getLocale();
 
-  const {
-    q,
-    pagina: paginaDaUrl,
-    ordem: ordemDaUrl,
-    genero: generoDaUrl,
-    plataforma: plataformaDaUrl,
-  } = await searchParams;
-  const busca = lerBusca(q);
-  const ordem = lerOrdem(ordemDaUrl);
-  const genero = lerGenero(generoDaUrl);
-  const plataforma = lerPlataforma(plataformaDaUrl);
-  const { jogos, total, pagina, totalPaginas } = await buscarCatalogo({
-    busca,
-    ordem,
+  const parametros = await searchParams;
+  const filtros: Filtros = {
+    busca: lerBusca(parametros.q),
+    ordem: lerOrdem(parametros.ordem),
+    genero: lerGenero(parametros.genero),
+    plataforma: lerPlataforma(parametros.plataforma),
+    ano: lerAno(parametros.ano),
+    notaMinima: lerNotaMinima(parametros.nota),
+    duracao: lerDuracao(parametros.duracao),
+    pagina: lerPagina(parametros.pagina),
+  };
+  const { busca, ordem, genero, plataforma, ano, notaMinima, duracao } =
+    filtros;
+
+  const { jogos, total, pagina, totalPaginas } = await buscarCatalogo(filtros);
+
+  // Parâmetros atuais da URL. Cada seletor recebe "todos menos o próprio",
+  // para trocar um filtro sem perder os outros.
+  const atuais = {
+    q: busca || undefined,
     genero,
     plataforma,
-    pagina: lerPagina(paginaDaUrl),
-  });
+    ano,
+    nota: notaMinima !== undefined ? String(notaMinima) : undefined,
+    duracao,
+    ordem: ordem !== ORDEM_PADRAO ? ordem : undefined,
+  };
+  function exceto(
+    nome: keyof typeof atuais,
+  ): Record<string, string | undefined> {
+    return { ...atuais, [nome]: undefined };
+  }
 
   const opcoesDeOrdem = ORDENS.map((valor) => ({
     valor,
@@ -97,65 +101,123 @@ export async function ListaDeJogos({
     })),
   }));
 
-  const temFiltro = Boolean(busca || genero || plataforma);
-  // Parâmetros que a busca e os seletores precisam manter ao mudar
-  const ordemNaUrl = ordem !== ORDEM_PADRAO ? ordem : undefined;
+  // Ano: primeiro as décadas, depois cada ano
+  const gruposDeAno = [
+    {
+      rotulo: t("gruposAno.decada"),
+      opcoes: DECADAS.map((valor) => ({
+        valor,
+        rotulo: t(`decadas.${valor}`),
+      })),
+    },
+    {
+      rotulo: t("gruposAno.ano"),
+      opcoes: listarAnos().map((valor) => ({ valor, rotulo: valor })),
+    },
+  ];
+
+  const opcoesDeNota = NOTAS_MINIMAS.map((nota) => ({
+    valor: String(nota),
+    rotulo: t("notaOuMais", { nota }),
+  }));
+
+  const opcoesDeDuracao = DURACOES.map((valor) => ({
+    valor,
+    rotulo: t(`duracoes.${valor}`),
+  }));
+
+  const temFiltro = Boolean(
+    busca || genero || plataforma || ano || notaMinima !== undefined || duracao,
+  );
+  const soBusca =
+    Boolean(busca) &&
+    [genero, plataforma, ano, notaMinima, duracao].every(
+      (valor) => valor === undefined,
+    );
+  const mostraAvisoDeNota = ordem === "nota" || notaMinima !== undefined;
 
   return (
     <div className="flex flex-col gap-5">
       {/* key: ao limpar a busca, o campo é refeito com o texto novo */}
-      <BuscaDoCatalogo
-        key={busca}
-        busca={busca}
-        mantidos={{ genero, plataforma, ordem: ordemNaUrl }}
-      />
+      <BuscaDoCatalogo key={busca} busca={busca} mantidos={exceto("q")} />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <SeletorFiltro
+          nome="genero"
+          atual={genero}
+          rotulo={t("genero")}
+          todos={t("todosGeneros")}
+          opcoes={opcoesDeGenero}
+          rota="/jogos"
+          mantidos={exceto("genero")}
+        />
+        <SeletorFiltro
+          nome="plataforma"
+          atual={plataforma}
+          rotulo={t("plataforma")}
+          todos={t("todasPlataformas")}
+          grupos={gruposDePlataforma}
+          rota="/jogos"
+          mantidos={exceto("plataforma")}
+        />
+        <SeletorFiltro
+          nome="ano"
+          atual={ano}
+          rotulo={t("ano")}
+          todos={t("todosAnos")}
+          grupos={gruposDeAno}
+          rota="/jogos"
+          mantidos={exceto("ano")}
+        />
+        <SeletorFiltro
+          nome="nota"
+          atual={notaMinima !== undefined ? String(notaMinima) : undefined}
+          rotulo={t("nota")}
+          todos={t("todasNotas")}
+          opcoes={opcoesDeNota}
+          rota="/jogos"
+          mantidos={exceto("nota")}
+        />
+        <SeletorFiltro
+          nome="duracao"
+          atual={duracao}
+          rotulo={t("duracao")}
+          todos={t("qualquerDuracao")}
+          opcoes={opcoesDeDuracao}
+          rota="/jogos"
+          mantidos={exceto("duracao")}
+        />
+      </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-sm text-texto-suave">
             {t("resultados", { total })}
           </p>
-          {ordem === "nota" && (
+          {mostraAvisoDeNota && (
             <p className="mt-1 text-xs text-texto-suave">
               {t("notaAviso", { minimo: AVALIACOES_MINIMAS })}
             </p>
           )}
+          {duracao && (
+            <p className="mt-1 text-xs text-texto-suave">{t("duracaoAviso")}</p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <SeletorFiltro
-            nome="genero"
-            atual={genero}
-            rotulo={t("genero")}
-            todos={t("todosGeneros")}
-            opcoes={opcoesDeGenero}
-            rota="/jogos"
-            mantidos={{ q: busca || undefined, plataforma, ordem: ordemNaUrl }}
-          />
-          <SeletorFiltro
-            nome="plataforma"
-            atual={plataforma}
-            rotulo={t("plataforma")}
-            todos={t("todasPlataformas")}
-            grupos={gruposDePlataforma}
-            rota="/jogos"
-            mantidos={{ q: busca || undefined, genero, ordem: ordemNaUrl }}
-          />
-          <SeletorOrdem
-            atual={ordem}
-            padrao={ORDEM_PADRAO}
-            rota="/jogos"
-            mantidos={{ q: busca || undefined, genero, plataforma }}
-            rotulo={t("ordenar")}
-            opcoes={opcoesDeOrdem}
-          />
-        </div>
+        <SeletorOrdem
+          atual={ordem}
+          padrao={ORDEM_PADRAO}
+          rota="/jogos"
+          mantidos={exceto("ordem")}
+          rotulo={t("ordenar")}
+          opcoes={opcoesDeOrdem}
+        />
       </div>
 
       {jogos.length === 0 ? (
         <div className="rounded-cartao bg-cartao p-5 shadow-suave">
           <p className="text-sm text-texto-suave">
-            {busca && !genero && !plataforma
+            {soBusca
               ? t("vazioBusca", { busca })
               : temFiltro
                 ? t("vazioFiltro")
@@ -187,13 +249,7 @@ export async function ListaDeJogos({
         >
           {pagina > 1 ? (
             <Link
-              href={montarUrl({
-                busca,
-                ordem,
-                genero,
-                plataforma,
-                pagina: pagina - 1,
-              })}
+              href={montarUrl({ ...filtros, pagina: pagina - 1 })}
               className={`${classeBotao} bg-cartao text-texto shadow-suave`}
             >
               {t("anterior")}
@@ -212,13 +268,7 @@ export async function ListaDeJogos({
 
           {pagina < totalPaginas ? (
             <Link
-              href={montarUrl({
-                busca,
-                ordem,
-                genero,
-                plataforma,
-                pagina: pagina + 1,
-              })}
+              href={montarUrl({ ...filtros, pagina: pagina + 1 })}
               className={`${classeBotao} bg-primaria text-sobre-primaria`}
             >
               {t("proxima")}

@@ -2,7 +2,8 @@ import { prisma } from "./prisma";
 
 export const TAMANHO_DA_PAGINA = 24;
 
-// Na ordem por nota, um jogo com poucas avaliações não vale: exige um mínimo
+// Exigido na ordem por nota e no filtro de nota mínima: um jogo com poucas
+// avaliações não vale (uma única nota 100 não pode liderar a lista)
 export const AVALIACOES_MINIMAS = 10;
 
 export const ORDENS = [
@@ -124,6 +125,57 @@ export function lerPlataforma(valor?: string): ChaveDePlataforma | undefined {
   return PLATAFORMAS.find((plataforma) => plataforma.chave === valor)?.chave;
 }
 
+// Ano de lançamento: pode ser um ano ("2019") ou uma década ("1990s")
+export const DECADAS = ["2020s", "2010s", "2000s", "1990s", "1980s"] as const;
+const PRIMEIRO_ANO = 1980;
+
+// Anos do menu: do ano atual até 1980
+export function listarAnos(): string[] {
+  const atual = new Date().getFullYear();
+  const anos: string[] = [];
+  for (let ano = atual; ano >= PRIMEIRO_ANO; ano--) anos.push(String(ano));
+  return anos;
+}
+
+// Ano vindo da URL: o que não está nas opções do menu é ignorado
+export function lerAno(valor?: string): string | undefined {
+  if (!valor) return undefined;
+  if ((DECADAS as readonly string[]).includes(valor)) return valor;
+  return listarAnos().includes(valor) ? valor : undefined;
+}
+
+// De 1º de janeiro (inclusive) até 1º de janeiro seguinte (exclusive), em UTC
+function intervaloDoAno(ano: string) {
+  const inicio = Number.parseInt(ano.slice(0, 4), 10);
+  const anosNoIntervalo = ano.endsWith("s") ? 10 : 1;
+  return {
+    gte: new Date(Date.UTC(inicio, 0, 1)),
+    lt: new Date(Date.UTC(inicio + anosNoIntervalo, 0, 1)),
+  };
+}
+
+// Nota mínima (de 0 a 100, como o IGDB guarda)
+export const NOTAS_MINIMAS = [90, 80, 70, 60] as const;
+
+export function lerNotaMinima(valor?: string): number | undefined {
+  return NOTAS_MINIMAS.find((nota) => String(nota) === valor);
+}
+
+// Duração para zerar, pelo tempo "normal" do IGDB (que guarda em segundos)
+const HORA = 3600;
+export const DURACOES = ["curto", "medio", "longo"] as const;
+export type Duracao = (typeof DURACOES)[number];
+
+const FAIXA_DA_DURACAO = {
+  curto: { gt: 0, lt: 5 * HORA },
+  medio: { gte: 5 * HORA, lt: 20 * HORA },
+  longo: { gte: 20 * HORA },
+} as const;
+
+export function lerDuracao(valor?: string): Duracao | undefined {
+  return DURACOES.find((duracao) => duracao === valor);
+}
+
 const ORDENACAO = {
   populares: { totalRatingCount: { sort: "desc", nulls: "last" } },
   nota: { totalRating: { sort: "desc", nulls: "last" } },
@@ -144,13 +196,34 @@ export function lerBusca(valor?: string): string {
   return (valor ?? "").trim().slice(0, 80);
 }
 
-type Filtros = {
+export type Filtros = {
   busca: string;
   ordem: Ordem;
   genero?: ChaveDeGenero;
   plataforma?: ChaveDePlataforma;
+  ano?: string;
+  notaMinima?: number;
+  duracao?: Duracao;
   pagina: number;
 };
+
+// Endereço da página de jogos com os filtros dados (o que é padrão não entra)
+export function montarUrl(filtros: Filtros): string {
+  const parametros = new URLSearchParams();
+  if (filtros.busca) parametros.set("q", filtros.busca);
+  if (filtros.genero) parametros.set("genero", filtros.genero);
+  if (filtros.plataforma) parametros.set("plataforma", filtros.plataforma);
+  if (filtros.ano) parametros.set("ano", filtros.ano);
+  if (filtros.notaMinima !== undefined) {
+    parametros.set("nota", String(filtros.notaMinima));
+  }
+  if (filtros.duracao) parametros.set("duracao", filtros.duracao);
+  if (filtros.ordem !== ORDEM_PADRAO) parametros.set("ordem", filtros.ordem);
+  if (filtros.pagina > 1) parametros.set("pagina", String(filtros.pagina));
+
+  const texto = parametros.toString();
+  return texto ? `/jogos?${texto}` : "/jogos";
+}
 
 // Catálogo paginado. Só entram jogos com capa, para a grade não ficar com buracos.
 export async function buscarCatalogo({
@@ -158,6 +231,9 @@ export async function buscarCatalogo({
   ordem,
   genero,
   plataforma,
+  ano,
+  notaMinima,
+  duracao,
   pagina: paginaPedida,
 }: Filtros) {
   const idDoGenero = GENEROS.find((item) => item.chave === genero)?.id;
@@ -165,13 +241,13 @@ export async function buscarCatalogo({
     (item) => item.chave === plataforma,
   )?.id;
 
-  // Cada ordem pode pedir um filtro junto (nota exige avaliações; recentes, já lançados)
-  const filtroDaOrdem =
-    ordem === "nota"
-      ? { totalRatingCount: { gte: AVALIACOES_MINIMAS } }
-      : ordem === "recentes"
-        ? { releasedAt: { lte: new Date() } }
-        : {};
+  // Data de lançamento: o ano escolhido e/ou "já lançado" (ordem por recentes)
+  const lancamento = {
+    ...(ordem === "recentes" ? { lte: new Date() } : {}),
+    ...(ano ? intervaloDoAno(ano) : {}),
+  };
+
+  const exigeAvaliacoes = ordem === "nota" || notaMinima !== undefined;
 
   const where = {
     coverImageId: { not: null },
@@ -181,7 +257,12 @@ export async function buscarCatalogo({
     // "some": jogos que têm esse gênero (ou plataforma) entre os seus
     ...(idDoGenero ? { genres: { some: { id: idDoGenero } } } : {}),
     ...(idDaPlataforma ? { platforms: { some: { id: idDaPlataforma } } } : {}),
-    ...filtroDaOrdem,
+    ...(Object.keys(lancamento).length > 0 ? { releasedAt: lancamento } : {}),
+    ...(exigeAvaliacoes
+      ? { totalRatingCount: { gte: AVALIACOES_MINIMAS } }
+      : {}),
+    ...(notaMinima !== undefined ? { totalRating: { gte: notaMinima } } : {}),
+    ...(duracao ? { timeToBeatNormally: FAIXA_DA_DURACAO[duracao] } : {}),
   };
 
   const total = await prisma.game.count({ where });
