@@ -90,3 +90,39 @@ export async function definirStatus(
 
   return { ok: true, status: novo };
 }
+
+export type ResultadoNota =
+  | { ok: true; nota: number | null }
+  | { ok: false; erro: "login" | "invalido" | "sem-entrada" };
+
+// A nota é guardada de 0 a 100: cada estrela vale 20 e cada meia estrela, 10.
+// null limpa a nota. Só dá para avaliar um jogo que já está na biblioteca.
+export async function definirNota(
+  gameId: number,
+  nota: number | null,
+): Promise<ResultadoNota> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "login" };
+
+  const notaValida =
+    nota === null ||
+    (typeof nota === "number" &&
+      Number.isInteger(nota) &&
+      nota >= 10 &&
+      nota <= 100 &&
+      nota % 10 === 0);
+  if (!notaValida || !Number.isInteger(gameId)) {
+    return { ok: false, erro: "invalido" };
+  }
+
+  // updateMany diz quantas linhas mudou: zero quer dizer "não está na biblioteca"
+  const { count } = await prisma.libraryEntry.updateMany({
+    where: { userId: sessao.user.id, gameId },
+    data: { rating: nota },
+  });
+  if (count === 0) return { ok: false, erro: "sem-entrada" };
+
+  revalidatePath("/", "layout");
+
+  return { ok: true, nota };
+}

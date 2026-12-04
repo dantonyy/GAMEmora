@@ -111,7 +111,12 @@
       "COMPLETED": "Completed",
       "DROPPED": "Dropped",
       "SHELVED": "On the shelf"
-    }
+    },
+    "suaNota": "Your rating",
+    "semNota": "No rating",
+    "notaDe": "{nota} out of 5",
+    "darNota": "Rate {nota} out of 5",
+    "limparNota": "Clear rating"
   },
   "CriarConta": {
     "titulo": "Create account",

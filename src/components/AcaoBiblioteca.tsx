@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { NotaEmEstrelas } from "./NotaEmEstrelas";
 import { SeletorStatus } from "./SeletorStatus";
 
 export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
@@ -24,10 +25,17 @@ export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
 
   const entrada = await prisma.libraryEntry.findUnique({
     where: { userId_gameId: { userId: sessao.user.id, gameId } },
-    select: { status: true },
+    select: { status: true, rating: true },
   });
 
   return (
-    <SeletorStatus gameId={gameId} statusInicial={entrada?.status ?? null} />
+    <div className="flex flex-col gap-5">
+      <SeletorStatus gameId={gameId} statusInicial={entrada?.status ?? null} />
+
+      {/* A nota só aparece depois que o jogo tem um status */}
+      {entrada && (
+        <NotaEmEstrelas gameId={gameId} notaInicial={entrada.rating} />
+      )}
+    </div>
   );
 }

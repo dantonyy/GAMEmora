@@ -111,7 +111,12 @@
       "COMPLETED": "Zerado",
       "DROPPED": "Abandonado",
       "SHELVED": "Na estante"
-    }
+    },
+    "suaNota": "Sua nota",
+    "semNota": "Sem nota",
+    "notaDe": "{nota} de 5",
+    "darNota": "Dar nota {nota} de 5",
+    "limparNota": "Limpar nota"
   },
   "CriarConta": {
     "titulo": "Criar conta",
