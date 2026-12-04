@@ -13,37 +13,38 @@ datasource db {
 }
 
 model Game {
-  id                   Int       @id @default(autoincrement())
-  igdbId               Int       @unique
+  favoritedBy   FavoriteGame[]
+  id            Int            @id @default(autoincrement())
+  igdbId        Int            @unique
   // Número do jogo na Steam (vem do IGDB). Serve para ligar a biblioteca da Steam ao catálogo.
-  steamAppId           Int?      @unique
-  title                String
-  slug                 String    @unique
-  summary              String?
-  releasedAt           DateTime?
-  coverImageId         String?
-  igdbUrl              String?
-  igdbUpdatedAt        DateTime?
+  steamAppId    Int?           @unique
+  title         String
+  slug          String         @unique
+  summary       String?
+  releasedAt    DateTime?
+  coverImageId  String?
+  igdbUrl       String?
+  igdbUpdatedAt DateTime?
 
-  criticRating         Float?
-  criticRatingCount    Int?
-  totalRating          Float?
-  totalRatingCount    Int?
+  criticRating      Float?
+  criticRatingCount Int?
+  totalRating       Float?
+  totalRatingCount  Int?
 
   timeToBeatHastily    Int?
   timeToBeatNormally   Int?
   timeToBeatCompletely Int?
   timeToBeatCount      Int?
 
-  syncedAt             DateTime  @default(now())
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  syncedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  genres               Genre[]
-  platforms            Platform[]
-  companies            GameCompany[]
-  libraryEntries       LibraryEntry[]
-  activities           Activity[]
+  genres         Genre[]
+  platforms      Platform[]
+  companies      GameCompany[]
+  libraryEntries LibraryEntry[]
+  activities     Activity[]
 
   @@map("games")
 }
@@ -78,8 +79,8 @@ model GameCompany {
   developer Boolean @default(false)
   publisher Boolean @default(false)
 
-  game      Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  company   Company @relation(fields: [companyId], references: [id])
+  game    Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id])
 
   @@id([gameId, companyId])
   @@map("game_companies")
@@ -133,8 +134,8 @@ model LibraryEntry {
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
-  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  game               Game           @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@unique([userId, gameId])
   @@index([userId, status])
@@ -148,8 +149,8 @@ model Follow {
   followingId String
   createdAt   DateTime @default(now())
 
-  follower    User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
-  following   User     @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+  follower  User @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@id([followerId, followingId])
   @@index([followingId])
@@ -158,16 +159,16 @@ model Follow {
 
 // Tipos de atividade que aparecem no feed. Novos tipos (ex.: POSTED) entram por migration.
 enum ActivityType {
-  LIBRARY_ADDED   // adicionou um jogo à biblioteca
-  STATUS_CHANGED  // mudou o status (jogando, zerou, abandonou...)
-  RATED           // deu ou mudou a nota
-  FOLLOWED        // passou a seguir alguém
+  LIBRARY_ADDED // adicionou um jogo à biblioteca
+  STATUS_CHANGED // mudou o status (jogando, zerou, abandonou...)
+  RATED // deu ou mudou a nota
+  FOLLOWED // passou a seguir alguém
 }
 
 // Histórico de eventos de uma pessoa: uma linha por coisa que ela fez.
 // A LibraryEntry guarda o estado atual; a Activity guarda o que aconteceu e quando.
 model Activity {
-  id           Int          @id @default(autoincrement())
+  id           Int            @id @default(autoincrement())
   actorId      String
   type         ActivityType
   // Jogo envolvido (vazio em FOLLOWED)
@@ -179,12 +180,12 @@ model Activity {
   // Pessoa seguida (FOLLOWED)
   targetUserId String?
   // Só atividades públicas aparecem no feed dos outros
-  isPublic     Boolean      @default(true)
-  createdAt    DateTime     @default(now())
+  isPublic     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
 
-  actor        User         @relation("ActivityActor", fields: [actorId], references: [id], onDelete: Cascade)
-  game         Game?        @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  target       User?        @relation("ActivityTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  actor  User  @relation("ActivityActor", fields: [actorId], references: [id], onDelete: Cascade)
+  game   Game? @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  target User? @relation("ActivityTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
 
   @@index([actorId, createdAt])
   @@index([createdAt])
@@ -211,7 +212,7 @@ model ExternalAccount {
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Uma conta Steam por pessoa, e cada conta Steam pertence a uma pessoa só
   @@unique([userId, provider])
@@ -220,24 +221,25 @@ model ExternalAccount {
 }
 
 model User {
-  id              String    @id
-  name            String
-  email           String    @unique
-  emailVerified   Boolean   @default(false)
-  image           String?
-  username        String?   @unique
-  displayUsername String?
-  idioma          String?
-  modo            String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  sessions        Session[]
-  accounts        Account[]
-  library         LibraryEntry[]
-  following       Follow[]  @relation("Following")
-  followers       Follow[]  @relation("Followers")
-  activities      Activity[] @relation("ActivityActor")
-  targetedBy      Activity[] @relation("ActivityTarget")
+  favoriteGames    FavoriteGame[]
+  id               String            @id
+  name             String
+  email            String            @unique
+  emailVerified    Boolean           @default(false)
+  image            String?
+  username         String?           @unique
+  displayUsername  String?
+  idioma           String?
+  modo             String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  library          LibraryEntry[]
+  following        Follow[]          @relation("Following")
+  followers        Follow[]          @relation("Followers")
+  activities       Activity[]        @relation("ActivityActor")
+  targetedBy       Activity[]        @relation("ActivityTarget")
   externalAccounts ExternalAccount[]
 
   @@map("user")
@@ -282,7 +284,24 @@ model Verification {
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())
-  updatedAt  DateTime  @updatedAt
+  updatedAt  DateTime @updatedAt
 
   @@map("verification")
+}
+
+// Vitrine do perfil: slot 0 = "jogo do momento" (destaque);
+// slots 1 a 5 = jogos favoritos, em ordem. Cada pessoa tem no máximo um jogo por slot.
+model FavoriteGame {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  gameId    Int
+  slot      Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slot])
+  @@index([gameId])
+  @@map("favorite_games")
 }
