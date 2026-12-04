@@ -15,6 +15,8 @@ datasource db {
 model Game {
   id                   Int       @id @default(autoincrement())
   igdbId               Int       @unique
+  // Número do jogo na Steam (vem do IGDB). Serve para ligar a biblioteca da Steam ao catálogo.
+  steamAppId           Int?      @unique
   title                String
   slug                 String    @unique
   summary              String?
@@ -187,6 +189,34 @@ model Activity {
   @@map("activities")
 }
 
+// Serviços de fora que a pessoa pode vincular. Novos provedores (ex.: RIOT) entram por migration.
+enum ExternalProvider {
+  STEAM
+}
+
+// Conta de um serviço de fora vinculada a uma pessoa (uma por pessoa e provedor).
+// Não guarda senha nem token: na Steam basta o SteamID, e a leitura usa a chave do servidor.
+model ExternalAccount {
+  id           Int              @id @default(autoincrement())
+  userId       String
+  provider     ExternalProvider
+  // Identificador da pessoa no serviço (na Steam, o SteamID64)
+  externalId   String
+  displayName  String?
+  avatarUrl    String?
+  // Última vez que a biblioteca foi importada
+  lastSyncedAt DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Uma conta Steam por pessoa, e cada conta Steam pertence a uma pessoa só
+  @@unique([userId, provider])
+  @@unique([provider, externalId])
+  @@map("external_accounts")
+}
+
 model User {
   id              String    @id
   name            String
@@ -206,6 +236,7 @@ model User {
   followers       Follow[]  @relation("Followers")
   activities      Activity[] @relation("ActivityActor")
   targetedBy      Activity[] @relation("ActivityTarget")
+  externalAccounts ExternalAccount[]
 
   @@map("user")
 }
@@ -249,7 +280,7 @@ model Verification {
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  updatedAt  DateTime  @updatedAt
 
   @@map("verification")
 }
