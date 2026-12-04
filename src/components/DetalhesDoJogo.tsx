@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buscarJogoPorSlug, urlCapa } from "@/lib/jogos";
+import { AcaoBiblioteca } from "./AcaoBiblioteca";
 import { ChipNota } from "./ChipNota";
 
 const classeEtiqueta =
@@ -101,6 +103,23 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
           )}
         </div>
       </header>
+
+      {/* Biblioteca da pessoa: cartão próprio, em destaque. Depende de quem está logado, por isso tem o próprio Suspense */}
+      <section
+        aria-labelledby="biblioteca-titulo"
+        className="flex flex-col gap-4 rounded-cartao bg-cartao p-5 shadow-suave"
+      >
+        <h2 id="biblioteca-titulo" className="font-display text-2xl">
+          {t("minhaBiblioteca")}
+        </h2>
+        <Suspense
+          fallback={
+            <div className="h-10 w-full max-w-md animate-pulse rounded-full bg-cartao-2" />
+          }
+        >
+          <AcaoBiblioteca gameId={jogo.id} />
+        </Suspense>
+      </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* Resumo */}

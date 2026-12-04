@@ -69,6 +69,7 @@
     "atividade": {
       "status": {
         "PLAYING": "<n>{nome}</n> started playing <j>{jogo}</j>",
+        "PAUSED": "<n>{nome}</n> paused <j>{jogo}</j>",
         "COMPLETED": "<n>{nome}</n> finished <j>{jogo}</j>",
         "DROPPED": "<n>{nome}</n> dropped <j>{jogo}</j>",
         "WANT_TO_PLAY": "<n>{nome}</n> wants to play <j>{jogo}</j>"
@@ -96,7 +97,19 @@
     "desenvolvedora": "Developer",
     "publicadora": "Publisher",
     "fonte": "Game data:",
-    "verNoIgdb": "view on IGDB"
+    "verNoIgdb": "view on IGDB",
+    "minhaBiblioteca": "In your library",
+    "entrarParaAdicionar": "Sign in to add this game to your library.",
+    "entrar": "Sign in",
+    "erroLogin": "Sign in to save.",
+    "erroSalvar": "Could not save. Please try again.",
+    "status": {
+      "WANT_TO_PLAY": "Want to play",
+      "PLAYING": "Playing",
+      "PAUSED": "Paused",
+      "COMPLETED": "Completed",
+      "DROPPED": "Dropped"
+    }
   },
   "CriarConta": {
     "titulo": "Create account",
