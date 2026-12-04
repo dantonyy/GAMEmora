@@ -389,5 +389,14 @@
       "nota": "Best rated (IGDB)"
     },
     "mudarStatus": "Change the status of {jogo}"
+  },
+  "PerfilPublico": {
+    "seguidores": "{total, plural, one {follower} other {followers}}",
+    "seguindo": "following",
+    "membroDesde": "Member since {data}",
+    "seguir": "Follow",
+    "jaSeguindo": "Following",
+    "deixarDeSeguir": "Unfollow",
+    "entrarParaSeguir": "Sign in to follow"
   }
 }

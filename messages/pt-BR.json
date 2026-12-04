@@ -389,5 +389,14 @@
       "nota": "Melhor nota (IGDB)"
     },
     "mudarStatus": "Mudar o status de {jogo}"
+  },
+  "PerfilPublico": {
+    "seguidores": "{total, plural, one {seguidor} other {seguidores}}",
+    "seguindo": "seguindo",
+    "membroDesde": "Membro desde {data}",
+    "seguir": "Seguir",
+    "jaSeguindo": "Seguindo",
+    "deixarDeSeguir": "Deixar de seguir",
+    "entrarParaSeguir": "Entrar para seguir"
   }
 }
