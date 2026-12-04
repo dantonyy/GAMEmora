@@ -95,29 +95,42 @@ model SyncState {
 enum LibraryStatus {
   WANT_TO_PLAY
   PLAYING
+  PAUSED
   COMPLETED
   DROPPED
 }
 
+// De onde veio o número de horas jogadas (horas de origens diferentes nunca se somam)
+enum PlaytimeSource {
+  MANUAL
+  STEAM
+}
+
 // Um jogo na biblioteca de uma pessoa (uma linha por pessoa e jogo)
 model LibraryEntry {
-  id              Int           @id @default(autoincrement())
-  userId          String
-  gameId          Int
-  status          LibraryStatus
+  id                 Int            @id @default(autoincrement())
+  userId             String
+  gameId             Int
+  status             LibraryStatus
   // Nota da pessoa, de 0 a 100 em décimos (85 = 8,5). Vazio = sem nota.
-  rating          Int?
-  // Tempo jogado, em minutos
-  minutesPlayed   Int           @default(0)
-  startedAt       DateTime?
-  finishedAt      DateTime?
-  // Quando o status mudou pela última vez (alimenta "Amigos jogando")
-  statusChangedAt DateTime      @default(now())
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  rating             Int?
+  // Tempo jogado, em minutos. Opcional na prática: 0 pode significar "sem registro".
+  minutesPlayed      Int            @default(0)
+  // De onde veio o número de horas (manual ou importado)
+  playtimeSource     PlaytimeSource @default(MANUAL)
+  // A pessoa só estimou as horas ("~600 h")
+  playtimeIsEstimate Boolean        @default(false)
+  // Quantas vezes zerou (é assim que o "rejogando" vira dado, sem ser um status)
+  timesCompleted     Int            @default(0)
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  // Quando o status mudou pela última vez
+  statusChangedAt    DateTime       @default(now())
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  game            Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game               Game           @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@unique([userId, gameId])
   @@index([userId, status])
