@@ -20,16 +20,37 @@ export async function definirSeguir(alvoId: string, seguir: boolean) {
   });
   if (!alvo) return { ok: false as const };
 
-  if (seguir) {
-    await prisma.follow.createMany({
-      data: [{ followerId: eu, followingId: alvoId }],
-      skipDuplicates: true,
-    });
-  } else {
-    await prisma.follow.deleteMany({
-      where: { followerId: eu, followingId: alvoId },
-    });
-  }
+  await prisma.$transaction(async (tx) => {
+    const filtroDoEvento = {
+      actorId: eu,
+      type: "FOLLOWED" as const,
+      targetUserId: alvoId,
+    };
+
+    if (seguir) {
+      const { count } = await tx.follow.createMany({
+        data: [{ followerId: eu, followingId: alvoId }],
+        skipDuplicates: true,
+      });
+
+      // Só registra quando o follow é novo e ainda não há evento deste par
+      if (count > 0) {
+        const jaExiste = await tx.activity.findFirst({
+          where: filtroDoEvento,
+          select: { id: true },
+        });
+        if (!jaExiste) {
+          await tx.activity.create({ data: filtroDoEvento });
+        }
+      }
+    } else {
+      await tx.follow.deleteMany({
+        where: { followerId: eu, followingId: alvoId },
+      });
+      // Deixou de seguir: o "X seguiu Y" deixa de valer
+      await tx.activity.deleteMany({ where: filtroDoEvento });
+    }
+  });
 
   // Atualiza as contagens na tela atual.
   revalidatePath("/", "layout");

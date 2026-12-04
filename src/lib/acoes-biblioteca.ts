@@ -95,6 +95,10 @@ export type ResultadoNota =
   | { ok: true; nota: number | null }
   | { ok: false; erro: "login" | "invalido" | "sem-entrada" };
 
+// Enquanto a pessoa ajusta a nota (4 -> 4,5 -> 5), vale um evento só no feed:
+// um RATED do mesmo jogo dentro desta janela é atualizado, não duplicado.
+const JANELA_DA_NOTA_MS = 60 * 60 * 1000;
+
 // A nota é guardada de 0 a 100: cada estrela vale 20 e cada meia estrela, 10.
 // null limpa a nota. Só dá para avaliar um jogo que já está na biblioteca.
 export async function definirNota(
@@ -115,12 +119,62 @@ export async function definirNota(
     return { ok: false, erro: "invalido" };
   }
 
-  // updateMany diz quantas linhas mudou: zero quer dizer "não está na biblioteca"
-  const { count } = await prisma.libraryEntry.updateMany({
-    where: { userId: sessao.user.id, gameId },
-    data: { rating: nota },
+  const userId = sessao.user.id;
+
+  const resultado = await prisma.$transaction(async (tx) => {
+    const entrada = await tx.libraryEntry.findUnique({
+      where: { userId_gameId: { userId, gameId } },
+      select: { id: true, rating: true },
+    });
+    if (!entrada) return "sem-entrada" as const;
+
+    // Mesma nota de antes: nada mudou, nada a registrar
+    if (entrada.rating === nota) return "ok" as const;
+
+    await tx.libraryEntry.update({
+      where: { id: entrada.id },
+      data: { rating: nota },
+    });
+
+    const desde = new Date(Date.now() - JANELA_DA_NOTA_MS);
+    const recente = await tx.activity.findFirst({
+      where: {
+        actorId: userId,
+        gameId,
+        type: "RATED",
+        createdAt: { gte: desde },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+
+    if (nota === null) {
+      // Limpou a nota logo depois de dar: o evento some
+      if (recente) {
+        await tx.activity.deleteMany({
+          where: {
+            actorId: userId,
+            gameId,
+            type: "RATED",
+            createdAt: { gte: desde },
+          },
+        });
+      }
+    } else if (recente) {
+      await tx.activity.update({
+        where: { id: recente.id },
+        data: { rating: nota, createdAt: new Date() },
+      });
+    } else {
+      await tx.activity.create({
+        data: { actorId: userId, type: "RATED", gameId, rating: nota },
+      });
+    }
+
+    return "ok" as const;
   });
-  if (count === 0) return { ok: false, erro: "sem-entrada" };
+
+  if (resultado === "sem-entrada") return { ok: false, erro: "sem-entrada" };
 
   revalidatePath("/", "layout");
 
