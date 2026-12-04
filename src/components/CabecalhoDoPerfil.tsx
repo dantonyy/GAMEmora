@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BotaoSeguir } from "@/components/BotaoSeguir";
+import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
 import { Link } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -53,6 +54,8 @@ export async function CabecalhoDoPerfil({
 
   return (
     <section className="flex flex-col items-center gap-4 rounded-cartao bg-cartao p-5 text-center shadow-suave md:flex-row md:items-center md:gap-6 md:p-6 md:text-left">
+      {souEu && <MarcarSecaoPerfil />}
+
       {pessoa.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

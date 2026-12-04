@@ -13,8 +13,8 @@ const itens: { href: string; chave: string; icone: NomeIcone }[] = [
   { href: "/perfil", chave: "perfil", icone: "perfil" },
 ];
 
-// A última seção visitada fica guardada na aba, para a página de um jogo
-// marcar no menu a seção de onde a pessoa veio.
+// A última seção visitada fica guardada na aba, para a página de um jogo ou de um
+// perfil marcar no menu a seção de onde a pessoa veio.
 const CHAVE_DA_SECAO = "secao-do-menu";
 const EVENTO_DA_SECAO = "secao-do-menu-mudou";
 
@@ -31,7 +31,8 @@ function lerSecao(): string | null {
   }
 }
 
-function guardarSecao(href: string) {
+// Também usada pelo MarcarSecaoPerfil (página do próprio perfil)
+export function guardarSecao(href: string) {
   try {
     if (sessionStorage.getItem(CHAVE_DA_SECAO) === href) return;
     sessionStorage.setItem(CHAVE_DA_SECAO, href);
@@ -48,18 +49,20 @@ export function BarraNavegacao() {
   // No servidor não há memória da aba: o primeiro desenho usa null
   const lembrada = useSyncExternalStore(assinar, lerSecao, () => null);
 
-  const ehPaginaDeJogo = caminho.startsWith("/jogos/");
+  // Páginas que não são uma seção do menu: a de um jogo e a de um perfil
+  const ehPaginaSecundaria =
+    caminho.startsWith("/jogos/") || caminho.startsWith("/u/");
   const hrefDaRota = itens.find((item) =>
     item.href === "/" ? caminho === "/" : caminho.startsWith(item.href),
   )?.href;
 
-  // Em qualquer seção "de verdade" (menos a página de um jogo), guarda qual é
+  // Em qualquer seção "de verdade", guarda qual é
   useEffect(() => {
-    if (!ehPaginaDeJogo && hrefDaRota) guardarSecao(hrefDaRota);
-  }, [ehPaginaDeJogo, hrefDaRota]);
+    if (!ehPaginaSecundaria && hrefDaRota) guardarSecao(hrefDaRota);
+  }, [ehPaginaSecundaria, hrefDaRota]);
 
-  // Na página de um jogo, vale a seção de onde a pessoa veio (ou Jogos, se não houver)
-  const hrefAtivo = ehPaginaDeJogo ? (lembrada ?? "/jogos") : hrefDaRota;
+  // Em página secundária, vale a seção de onde a pessoa veio (ou Jogos, se não houver)
+  const hrefAtivo = ehPaginaSecundaria ? (lembrada ?? "/jogos") : hrefDaRota;
   const indiceAtivo = itens.findIndex((item) => item.href === hrefAtivo);
 
   const estilo = {
