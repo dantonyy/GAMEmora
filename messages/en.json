@@ -157,5 +157,31 @@
     "maisTemas": "New themes are coming soon.",
     "cor": "Color",
     "idioma": "Language"
+  },
+  "Conexoes": {
+    "titulo": "Connections",
+    "precisaEntrar": "Sign in to see your connections.",
+    "entrar": "Sign in",
+    "steamDescricao": "Bring in your library and your play time.",
+    "vinculada": "Linked",
+    "vincular": "Link Steam account",
+    "trocar": "Switch account",
+    "verPerfil": "View profile on Steam",
+    "discordDescricao": "Use Discord to sign in and show it on your profile.",
+    "discordVinculadaDescricao": "You can use Discord to sign in.",
+    "vincularDiscord": "Link Discord account",
+    "erroDiscord": "Could not link Discord. It may already be linked to another account.",
+    "desvincular": "Unlink",
+    "certeza": "Are you sure?",
+    "confirmar": "Confirm",
+    "cancelar": "Cancel",
+    "erroDesvincular": "Could not unlink. Please try again.",
+    "erroUltimo": "This is your only way to sign in, so it can't be unlinked.",
+    "maisConexoes": "More connections are coming soon.",
+    "resultado": {
+      "ok": "Steam account linked.",
+      "erro": "We couldn't confirm your Steam account. Please try again.",
+      "emUso": "This Steam account is already linked to someone else."
+    }
   }
 }

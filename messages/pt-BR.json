@@ -157,5 +157,31 @@
     "maisTemas": "Novos temas chegam em breve.",
     "cor": "Cor",
     "idioma": "Idioma"
+  },
+  "Conexoes": {
+    "titulo": "Conexões",
+    "precisaEntrar": "Entre na sua conta para ver as suas conexões.",
+    "entrar": "Entrar",
+    "steamDescricao": "Traga a sua biblioteca e as suas horas de jogo.",
+    "vinculada": "Vinculada",
+    "vincular": "Vincular conta Steam",
+    "trocar": "Trocar conta",
+    "verPerfil": "Ver perfil na Steam",
+    "discordDescricao": "Use o Discord para entrar e mostre-o no seu perfil.",
+    "discordVinculadaDescricao": "Você pode usar o Discord para entrar.",
+    "vincularDiscord": "Vincular conta Discord",
+    "erroDiscord": "Não foi possível vincular o Discord. Ele pode já estar vinculado a outra conta.",
+    "desvincular": "Desvincular",
+    "certeza": "Tem certeza?",
+    "confirmar": "Confirmar",
+    "cancelar": "Cancelar",
+    "erroDesvincular": "Não foi possível desvincular. Tente de novo.",
+    "erroUltimo": "Este é o seu único jeito de entrar na conta, então não dá para desvincular.",
+    "maisConexoes": "Novas conexões chegam em breve.",
+    "resultado": {
+      "ok": "Conta Steam vinculada.",
+      "erro": "Não foi possível confirmar a sua conta Steam. Tente de novo.",
+      "emUso": "Esta conta Steam já está vinculada a outra pessoa."
+    }
   }
 }
