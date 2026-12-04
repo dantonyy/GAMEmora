@@ -401,6 +401,11 @@
     "entrarParaSeguir": "Sign in to follow",
     "bibliotecaTitulo": "Library",
     "bibliotecaVazia": "No games in the library yet.",
-    "abasDaBiblioteca": "Games by status"
+    "abasDaBiblioteca": "Games by status",
+    "listaSeguidores": "Followers",
+    "listaSeguindo": "Following",
+    "voltarAoPerfil": "Back to {nome}'s profile",
+    "semSeguidores": "No followers yet.",
+    "semSeguindo": "Not following anyone yet."
   }
 }

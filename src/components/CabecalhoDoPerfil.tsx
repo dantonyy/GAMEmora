@@ -51,6 +51,7 @@ export async function CabecalhoDoPerfil({
 
   const arroba = pessoa.displayUsername ?? pessoa.username;
   const inicial = pessoa.name.trim().charAt(0).toUpperCase();
+  const caminhoDoPerfil = `/u/${usuario.toLowerCase()}`;
 
   return (
     <section className="flex flex-col items-center gap-4 rounded-cartao bg-cartao p-5 text-center shadow-suave md:flex-row md:items-center md:gap-6 md:p-6 md:text-left">
@@ -76,13 +77,19 @@ export async function CabecalhoDoPerfil({
         <h1 className="font-display text-3xl font-bold">{pessoa.name}</h1>
         <p className="text-texto-suave">@{arroba}</p>
         <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm md:justify-start">
-          <span>
+          <Link
+            href={`${caminhoDoPerfil}/seguidores`}
+            className="hover:underline"
+          >
             <strong>{pessoa._count.followers}</strong>{" "}
             {t("seguidores", { total: pessoa._count.followers })}
-          </span>
-          <span>
+          </Link>
+          <Link
+            href={`${caminhoDoPerfil}/seguindo`}
+            className="hover:underline"
+          >
             <strong>{pessoa._count.following}</strong> {t("seguindo")}
-          </span>
+          </Link>
         </p>
         <p className="text-sm text-texto-suave">
           {t("membroDesde", {

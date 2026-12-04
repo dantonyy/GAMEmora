@@ -1,0 +1,112 @@
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { buscarListaDePessoas, type TipoDeLista } from "@/lib/lista-de-pessoas";
+import { obterSessao } from "@/lib/sessao";
+import { BotaoSeguir } from "./BotaoSeguir";
+
+export async function ListaDePessoas({
+  params,
+  tipo,
+}: {
+  params: Promise<{ usuario: string }>;
+  tipo: TipoDeLista;
+}) {
+  const { usuario } = await params;
+  const [t, sessao] = await Promise.all([
+    getTranslations("PerfilPublico"),
+    obterSessao(),
+  ]);
+
+  const resultado = await buscarListaDePessoas(
+    usuario,
+    tipo,
+    sessao?.user.id ?? null,
+  );
+  if (!resultado) notFound();
+
+  const { dono, pessoas } = resultado;
+  const arrobaDoDono = dono.displayUsername ?? dono.username;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="font-display text-3xl font-bold">
+          {tipo === "seguidores" ? t("listaSeguidores") : t("listaSeguindo")}
+        </h1>
+        <Link
+          href={`/u/${dono.username}`}
+          className="text-sm font-semibold text-primaria-clara hover:underline"
+        >
+          {t("voltarAoPerfil", { nome: dono.name })} (@{arrobaDoDono})
+        </Link>
+      </div>
+
+      {pessoas.length === 0 ? (
+        <p className="text-sm text-texto-suave">
+          {tipo === "seguidores" ? t("semSeguidores") : t("semSeguindo")}
+        </p>
+      ) : (
+        <ul className="divide-y divide-borda rounded-cartao bg-cartao shadow-suave">
+          {pessoas.map((pessoa) => {
+            const arroba = pessoa.displayUsername ?? pessoa.username;
+
+            const avatar = pessoa.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={pessoa.image}
+                alt=""
+                className="size-12 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primaria font-display text-xl font-bold text-sobre-primaria"
+              >
+                {pessoa.name.trim().charAt(0).toUpperCase()}
+              </span>
+            );
+
+            const identidade = (
+              <>
+                {avatar}
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-texto">
+                    {pessoa.name}
+                  </span>
+                  {arroba && (
+                    <span className="block truncate text-sm text-texto-suave">
+                      @{arroba}
+                    </span>
+                  )}
+                </span>
+              </>
+            );
+
+            return (
+              <li key={pessoa.id} className="flex items-center gap-3 p-4">
+                {/* Sem username não existe página de perfil: fica só o texto */}
+                {pessoa.username ? (
+                  <Link
+                    href={`/u/${pessoa.username}`}
+                    className="flex min-w-0 flex-1 items-center gap-3"
+                  >
+                    {identidade}
+                  </Link>
+                ) : (
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    {identidade}
+                  </div>
+                )}
+
+                {sessao && !pessoa.souEu && (
+                  <BotaoSeguir alvoId={pessoa.id} seguindo={pessoa.euSigo} />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

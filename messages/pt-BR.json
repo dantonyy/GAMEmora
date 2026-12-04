@@ -401,6 +401,11 @@
     "entrarParaSeguir": "Entrar para seguir",
     "bibliotecaTitulo": "Biblioteca",
     "bibliotecaVazia": "Ainda não há jogos na biblioteca.",
-    "abasDaBiblioteca": "Jogos por status"
+    "abasDaBiblioteca": "Jogos por status",
+    "listaSeguidores": "Seguidores",
+    "listaSeguindo": "Seguindo",
+    "voltarAoPerfil": "Voltar ao perfil de {nome}",
+    "semSeguidores": "Ainda não tem seguidores.",
+    "semSeguindo": "Ainda não segue ninguém."
   }
 }
