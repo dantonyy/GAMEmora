@@ -116,7 +116,14 @@
     "semNota": "No rating",
     "notaDe": "{nota} out of 5",
     "darNota": "Rate {nota} out of 5",
-    "limparNota": "Clear rating"
+    "limparNota": "Clear rating",
+    "horasJogadas": "Hours played",
+    "horasCampo": "Hours played (e.g. 12.5)",
+    "horasEstimativa": "This is an estimate",
+    "horasSalvar": "Save",
+    "horasSalvo": "Saved",
+    "horasDaSteam": "Imported from Steam",
+    "horasInvalido": "Enter a valid number of hours."
   },
   "CriarConta": {
     "titulo": "Create account",

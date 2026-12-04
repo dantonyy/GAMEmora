@@ -116,7 +116,14 @@
     "semNota": "Sem nota",
     "notaDe": "{nota} de 5",
     "darNota": "Dar nota {nota} de 5",
-    "limparNota": "Limpar nota"
+    "limparNota": "Limpar nota",
+    "horasJogadas": "Horas jogadas",
+    "horasCampo": "Horas jogadas (ex.: 12,5)",
+    "horasEstimativa": "É uma estimativa",
+    "horasSalvar": "Salvar",
+    "horasSalvo": "Salvo",
+    "horasDaSteam": "Importado da Steam",
+    "horasInvalido": "Digite um número de horas válido."
   },
   "CriarConta": {
     "titulo": "Criar conta",

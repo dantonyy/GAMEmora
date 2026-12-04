@@ -126,3 +126,48 @@ export async function definirNota(
 
   return { ok: true, nota };
 }
+
+export type ResultadoHoras =
+  | { ok: true; minutos: number }
+  | { ok: false; erro: "login" | "invalido" | "sem-entrada" };
+
+// Teto de 99.999 horas, só para barrar valores absurdos
+const MINUTOS_MAXIMOS = 99_999 * 60;
+
+// Horas jogadas, em minutos. Quem digita passa a ser a fonte (MANUAL):
+// a importação da Steam não sobrescreve o que a pessoa escreveu.
+export async function definirHoras(
+  gameId: number,
+  minutos: number,
+  estimativa: boolean,
+): Promise<ResultadoHoras> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "login" };
+
+  const horasValidas =
+    typeof minutos === "number" &&
+    Number.isInteger(minutos) &&
+    minutos >= 0 &&
+    minutos <= MINUTOS_MAXIMOS;
+  if (
+    !horasValidas ||
+    typeof estimativa !== "boolean" ||
+    !Number.isInteger(gameId)
+  ) {
+    return { ok: false, erro: "invalido" };
+  }
+
+  const { count } = await prisma.libraryEntry.updateMany({
+    where: { userId: sessao.user.id, gameId },
+    data: {
+      minutesPlayed: minutos,
+      playtimeSource: "MANUAL",
+      playtimeIsEstimate: estimativa,
+    },
+  });
+  if (count === 0) return { ok: false, erro: "sem-entrada" };
+
+  revalidatePath("/", "layout");
+
+  return { ok: true, minutos };
+}
