@@ -7,7 +7,7 @@
       "generica": "Olá"
     },
     "pergunta": "O que você está jogando hoje?",
-    "busca": "Buscar jogos",
+    "busca": "Buscar jogos, páginas…",
     "notificacoes": "Notificações"
   },
   "Tema": {
@@ -193,6 +193,39 @@
       "ok": "Conta Steam vinculada.",
       "erro": "Não foi possível confirmar a sua conta Steam. Tente de novo.",
       "emUso": "Esta conta Steam já está vinculada a outra pessoa."
+    }
+  },
+  "BuscaGlobal": {
+    "jogos": "Jogos",
+    "paginas": "Páginas e configurações",
+    "buscando": "Buscando…",
+    "nenhumJogo": "Nenhum jogo encontrado.",
+    "verTodos": "Ver todos os resultados de “{busca}”",
+    "destinos": {
+      "inicio": {
+        "rotulo": "Início",
+        "palavras": "home principal"
+      },
+      "jogos": {
+        "rotulo": "Jogos",
+        "palavras": "catalogo explorar filtros"
+      },
+      "biblioteca": {
+        "rotulo": "Biblioteca",
+        "palavras": "minha estante steam jogando zerado abandonado"
+      },
+      "configuracoes": {
+        "rotulo": "Configurações",
+        "palavras": "ajustes opcoes preferencias"
+      },
+      "aparencia": {
+        "rotulo": "Tema e idioma",
+        "palavras": "aparencia escuro claro dark light language"
+      },
+      "conexoes": {
+        "rotulo": "Conexões",
+        "palavras": "steam discord vincular conectar contas importar"
+      }
     }
   },
   "Catalogo": {

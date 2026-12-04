@@ -7,7 +7,7 @@
       "generica": "Hello"
     },
     "pergunta": "What are you playing today?",
-    "busca": "Search games",
+    "busca": "Search games, pages…",
     "notificacoes": "Notifications"
   },
   "Tema": {
@@ -193,6 +193,39 @@
       "ok": "Steam account linked.",
       "erro": "We couldn't confirm your Steam account. Please try again.",
       "emUso": "This Steam account is already linked to someone else."
+    }
+  },
+  "BuscaGlobal": {
+    "jogos": "Games",
+    "paginas": "Pages and settings",
+    "buscando": "Searching…",
+    "nenhumJogo": "No games found.",
+    "verTodos": "See all results for “{busca}”",
+    "destinos": {
+      "inicio": {
+        "rotulo": "Home",
+        "palavras": "start main"
+      },
+      "jogos": {
+        "rotulo": "Games",
+        "palavras": "catalog explore filters browse"
+      },
+      "biblioteca": {
+        "rotulo": "Library",
+        "palavras": "my shelf steam playing completed dropped"
+      },
+      "configuracoes": {
+        "rotulo": "Settings",
+        "palavras": "preferences options account"
+      },
+      "aparencia": {
+        "rotulo": "Theme and language",
+        "palavras": "appearance dark light idioma"
+      },
+      "conexoes": {
+        "rotulo": "Connections",
+        "palavras": "steam discord link connect accounts import"
+      }
     }
   },
   "Catalogo": {

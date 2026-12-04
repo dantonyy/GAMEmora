@@ -4,8 +4,26 @@ import { IconePixel } from "./IconePixel";
 import { MenuUsuario } from "./MenuUsuario";
 import { Saudacao } from "./Saudacao";
 
+// Páginas que a busca do topo sabe achar (o Perfil entra quando a página existir)
+const DESTINOS_DA_BUSCA = [
+  { chave: "inicio", href: "/" },
+  { chave: "jogos", href: "/jogos" },
+  { chave: "biblioteca", href: "/biblioteca" },
+  { chave: "configuracoes", href: "/configuracoes" },
+  { chave: "aparencia", href: "/configuracoes" },
+  { chave: "conexoes", href: "/conexoes" },
+] as const;
+
 export async function Cabecalho() {
   const t = await getTranslations("Topo");
+  const tBusca = await getTranslations("BuscaGlobal");
+
+  // Rótulos e palavras-chave já traduzidos: o filtro roda no navegador
+  const destinos = DESTINOS_DA_BUSCA.map((destino) => ({
+    href: destino.href,
+    rotulo: tBusca(`destinos.${destino.chave}.rotulo`),
+    palavras: tBusca(`destinos.${destino.chave}.palavras`),
+  }));
 
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 md:flex-nowrap md:gap-4 md:px-6 md:pt-5">
@@ -40,7 +58,7 @@ export async function Cabecalho() {
       </div>
 
       <div className="order-4 w-full md:order-2 md:w-80">
-        <CampoBusca />
+        <CampoBusca destinos={destinos} />
       </div>
     </header>
   );
