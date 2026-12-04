@@ -21,6 +21,40 @@ export function lerOrdem(valor?: string): Ordem {
   return ORDENS.find((ordem) => ordem === valor) ?? ORDEM_PADRAO;
 }
 
+// Gêneros do IGDB: "chave" é o nome que aparece na URL e nas mensagens
+// traduzidas; "id" é o id do gênero no IGDB (e no nosso banco).
+export const GENEROS = [
+  { chave: "aventura", id: 31 },
+  { chave: "arcade", id: 33 },
+  { chave: "cartas", id: 35 },
+  { chave: "corrida", id: 10 },
+  { chave: "esporte", id: 14 },
+  { chave: "estrategia", id: 15 },
+  { chave: "hackslash", id: 25 },
+  { chave: "indie", id: 32 },
+  { chave: "luta", id: 4 },
+  { chave: "moba", id: 36 },
+  { chave: "musica", id: 7 },
+  { chave: "pinball", id: 30 },
+  { chave: "plataforma", id: 8 },
+  { chave: "pointclick", id: 2 },
+  { chave: "quebracabeca", id: 9 },
+  { chave: "quiz", id: 26 },
+  { chave: "rpg", id: 12 },
+  { chave: "rts", id: 11 },
+  { chave: "simulador", id: 13 },
+  { chave: "tatico", id: 24 },
+  { chave: "tbs", id: 16 },
+  { chave: "tiro", id: 5 },
+  { chave: "visualnovel", id: 34 },
+] as const;
+export type ChaveDeGenero = (typeof GENEROS)[number]["chave"];
+
+// Gênero vindo da URL: o que não existe na lista é ignorado
+export function lerGenero(valor?: string): ChaveDeGenero | undefined {
+  return GENEROS.find((genero) => genero.chave === valor)?.chave;
+}
+
 const ORDENACAO = {
   populares: { totalRatingCount: { sort: "desc", nulls: "last" } },
   nota: { totalRating: { sort: "desc", nulls: "last" } },
@@ -41,13 +75,23 @@ export function lerBusca(valor?: string): string {
   return (valor ?? "").trim().slice(0, 80);
 }
 
+type Filtros = {
+  busca: string;
+  ordem: Ordem;
+  genero?: ChaveDeGenero;
+  pagina: number;
+};
+
 // Catálogo paginado. Só entram jogos com capa, para a grade não ficar com buracos.
-export async function buscarCatalogo(
-  busca: string,
-  ordem: Ordem,
-  paginaPedida: number,
-) {
-  // Cada ordem pode pedir um filtro junto (veja a explicação no passo)
+export async function buscarCatalogo({
+  busca,
+  ordem,
+  genero,
+  pagina: paginaPedida,
+}: Filtros) {
+  const idDoGenero = GENEROS.find((item) => item.chave === genero)?.id;
+
+  // Cada ordem pode pedir um filtro junto (nota exige avaliações; recentes, já lançados)
   const filtroDaOrdem =
     ordem === "nota"
       ? { totalRatingCount: { gte: AVALIACOES_MINIMAS } }
@@ -60,6 +104,8 @@ export async function buscarCatalogo(
     ...(busca
       ? { title: { contains: busca, mode: "insensitive" as const } }
       : {}),
+    // "some": jogos que têm esse gênero entre os seus
+    ...(idDoGenero ? { genres: { some: { id: idDoGenero } } } : {}),
     ...filtroDaOrdem,
   };
 

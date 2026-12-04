@@ -7,11 +7,11 @@ import { IconePixel } from "./IconePixel";
 
 export function BuscaDoCatalogo({
   busca,
-  ordem,
+  mantidos,
 }: {
   busca: string;
-  // Só vem quando não é a ordem padrão; assim a busca mantém a ordem escolhida
-  ordem?: string;
+  // Ordem e filtros escolhidos, que continuam na URL ao buscar
+  mantidos?: Record<string, string | undefined>;
 }) {
   const t = useTranslations("Catalogo");
   const router = useRouter();
@@ -24,7 +24,9 @@ export function BuscaDoCatalogo({
     // Buscar sempre volta para a página 1
     const parametros = new URLSearchParams();
     if (limpo) parametros.set("q", limpo);
-    if (ordem) parametros.set("ordem", ordem);
+    for (const [chave, valor] of Object.entries(mantidos ?? {})) {
+      if (valor) parametros.set(chave, valor);
+    }
 
     const consulta = parametros.toString();
     router.push(consulta ? `/jogos?${consulta}` : "/jogos");

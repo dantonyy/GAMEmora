@@ -1,0 +1,59 @@
+"use client";
+
+import { useRouter } from "@/i18n/navigation";
+
+type Props = {
+  // Nome do parâmetro na URL (ex.: "genero")
+  nome: string;
+  // Valor escolhido agora; sem valor, "todos" está marcado
+  atual?: string;
+  rotulo: string;
+  // Texto da primeira opção, a que tira o filtro (ex.: "Todos os gêneros")
+  todos: string;
+  opcoes: { valor: string; rotulo: string }[];
+  rota: string;
+  // Parâmetros que continuam na URL ao trocar o filtro (busca, ordem...)
+  mantidos?: Record<string, string | undefined>;
+};
+
+export function SeletorFiltro({
+  nome,
+  atual,
+  rotulo,
+  todos,
+  opcoes,
+  rota,
+  mantidos,
+}: Props) {
+  const router = useRouter();
+
+  function trocar(novo: string) {
+    const parametros = new URLSearchParams();
+    for (const [chave, valor] of Object.entries(mantidos ?? {})) {
+      if (valor) parametros.set(chave, valor);
+    }
+    if (novo) parametros.set(nome, novo);
+
+    // A página não é mantida: mudou o filtro, volta para a primeira
+    const texto = parametros.toString();
+    router.replace(texto ? `${rota}?${texto}` : rota);
+  }
+
+  return (
+    <label className="flex items-center gap-2">
+      <span className="text-sm font-semibold text-texto-suave">{rotulo}</span>
+      <select
+        value={atual ?? ""}
+        onChange={(evento) => trocar(evento.target.value)}
+        className="h-10 max-w-52 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
+      >
+        <option value="">{todos}</option>
+        {opcoes.map((opcao) => (
+          <option key={opcao.valor} value={opcao.valor}>
+            {opcao.rotulo}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
