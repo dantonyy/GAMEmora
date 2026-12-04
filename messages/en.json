@@ -387,6 +387,7 @@
       "recentes": "Recently updated",
       "lancamento": "Release date (newest)",
       "nota": "Best rated (IGDB)"
-    }
+    },
+    "mudarStatus": "Change the status of {jogo}"
   }
 }

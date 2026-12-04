@@ -82,8 +82,9 @@ export async function buscarBiblioteca(
       id: true,
       status: true,
       minutesPlayed: true,
+      rating: true, // a nota da pessoa, de 0 a 100 (cada estrela vale 20)
       game: {
-        select: { title: true, slug: true, coverImageId: true },
+        select: { id: true, title: true, slug: true, coverImageId: true },
       },
     },
   });

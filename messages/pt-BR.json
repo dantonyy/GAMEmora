@@ -387,6 +387,7 @@
       "recentes": "Atualizados recentemente",
       "lancamento": "Lançamento (mais novos)",
       "nota": "Melhor nota (IGDB)"
-    }
+    },
+    "mudarStatus": "Mudar o status de {jogo}"
   }
 }

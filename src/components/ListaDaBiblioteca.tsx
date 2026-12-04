@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
   buscarBiblioteca,
@@ -13,8 +13,9 @@ import {
 } from "@/lib/biblioteca-lista";
 import { urlCapa } from "@/lib/jogos";
 import { obterSessao } from "@/lib/sessao";
-import { PontoDeStatus, SeloDeStatus } from "./SeloDeStatus";
+import { PontoDeStatus } from "./SeloDeStatus";
 import { SeletorOrdem } from "./SeletorOrdem";
+import { SeletorStatusDoCartao } from "./SeletorStatusDoCartao";
 
 const classeFiltro =
   "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold";
@@ -47,6 +48,7 @@ export async function ListaDaBiblioteca({
 }) {
   const t = await getTranslations("Biblioteca");
   const tJogo = await getTranslations("Jogo");
+  const format = await getFormatter();
   const sessao = await obterSessao();
 
   if (!sessao) {
@@ -98,6 +100,12 @@ export async function ListaDaBiblioteca({
     rotulo: t(`ordem.${CHAVES_DA_ORDEM[valor]}`),
   }));
 
+  // Status que dá para escolher no selo de cada cartão
+  const opcoesDeStatus = STATUS_DA_BIBLIOTECA.map((valor) => ({
+    valor,
+    rotulo: tJogo(`status.${valor}`),
+  }));
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -147,12 +155,23 @@ export async function ListaDaBiblioteca({
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {entradas.map((entrada) => {
             const horas = Math.round((entrada.minutesPlayed / 60) * 10) / 10;
+            // A nota é guardada de 0 a 100: cada estrela vale 20
+            const nota =
+              entrada.rating === null
+                ? null
+                : format.number(entrada.rating / 20, {
+                    maximumFractionDigits: 1,
+                  });
 
             return (
-              <li key={entrada.id}>
+              <li
+                key={entrada.id}
+                className="relative aspect-[3/4] overflow-hidden rounded-cartao bg-cartao shadow-suave"
+              >
+                {/* O link cobre o cartão todo; o selo fica ao lado dele, por cima */}
                 <Link
                   href={`/jogos/${entrada.game.slug}`}
-                  className="relative block aspect-[3/4] overflow-hidden rounded-cartao bg-cartao shadow-suave"
+                  className="absolute inset-0 block"
                 >
                   {entrada.game.coverImageId && (
                     <Image
@@ -164,24 +183,36 @@ export async function ListaDaBiblioteca({
                     />
                   )}
 
-                  <div className="absolute top-3 left-3">
-                    <SeloDeStatus
-                      status={entrada.status}
-                      rotulo={tJogo(`status.${entrada.status}`)}
-                    />
-                  </div>
-
                   <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 text-white">
                     <span className="block font-display text-xl leading-none">
                       {entrada.game.title}
                     </span>
-                    {horas > 0 && (
-                      <span className="mt-1.5 block text-xs font-semibold text-white/80">
-                        {t("horas", { horas })}
+                    {(horas > 0 || nota !== null) && (
+                      <span className="mt-1.5 flex items-center gap-3 text-xs font-semibold text-white/80">
+                        {horas > 0 && <span>{t("horas", { horas })}</span>}
+                        {nota !== null && (
+                          <span aria-label={tJogo("notaDe", { nota })}>
+                            <span aria-hidden="true" className="text-amarelo">
+                              ★
+                            </span>{" "}
+                            {nota}
+                          </span>
+                        )}
                       </span>
                     )}
                   </div>
                 </Link>
+
+                <div className="absolute top-3 left-3 z-10">
+                  <SeletorStatusDoCartao
+                    gameId={entrada.game.id}
+                    status={entrada.status}
+                    opcoes={opcoesDeStatus}
+                    rotuloDoCampo={t("mudarStatus", {
+                      jogo: entrada.game.title,
+                    })}
+                  />
+                </div>
               </li>
             );
           })}
